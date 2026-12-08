@@ -30,6 +30,6 @@ data class PositionStatus(
     val correctionAge: Double? = null
 )
 object BuildStage {
-    const val label = "3.0 ALPHA 6"
-    const val hardwareAvailable = false // External receiver engine is not implemented
+    const val label = "3.0 ALPHA 7"
+    const val hardwareAvailable = false // Hardware validation remains pending
 }

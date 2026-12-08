@@ -54,7 +54,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 6",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 7",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -85,7 +85,10 @@ import com.surveyx.gnss.v3.core.*
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
                                 if(workspace!=null) {
-                                    if(receiver!=null && workspace in listOf(Workspace.RECEIVER,Workspace.NTRIP,Workspace.DIAGNOSTICS)) {
+                                    if(workspace in listOf(Workspace.DISTANCE,Workspace.AREA,Workspace.TRAVERSE,Workspace.INTERSECTION,Workspace.CALIBRATION,Workspace.STAKEOUT,Workspace.QA)) {
+                                        EngineeringScreen(workspace,local,gnss,onStartGnss,onStopGnss)
+                                        OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
+                                    } else if(receiver!=null && workspace in listOf(Workspace.RECEIVER,Workspace.NTRIP,Workspace.DIAGNOSTICS)) {
                                         ReceiverScreen(workspace,receiver,onPrepareReceiver,onPaired)
                                         OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
                                     } else if(workspace==Workspace.BASEMAP) {
@@ -222,7 +225,7 @@ import com.surveyx.gnss.v3.core.*
         Destination.MAP -> {EmptyPlot("No map or survey data");PhaseNotice(6,"Real basemaps and survey layers are not connected yet.")}
         Destination.PROJECTS -> PhaseNotice(3,"Projects are stored in private local files. V2 projects remain separate.")
         Destination.SURVEY -> PhaseNotice(4,"Phone GNSS and compatible external receivers are supported.")
-        Destination.TOOLS -> PhaseNotice(8,"Engineering calculations are not enabled until their validation phase.")
+        Destination.TOOLS -> Text("Grid calculations, stakeout and control checks run locally. Verify results before field use.")
         else -> Unit
     }
     OutlinedTextField(value=query,onValueChange={query=it},label={Text("Search workspaces")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("workspace-search"))
