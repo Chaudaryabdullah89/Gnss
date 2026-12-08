@@ -53,7 +53,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 4",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 5",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -84,14 +84,16 @@ import com.surveyx.gnss.v3.core.*
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
                                 if(workspace!=null) {
-                                    if(collection!=null && workspace in listOf(Workspace.POINT,Workspace.CONTINUOUS,Workspace.NEW_PROJECT)) {
+                                    if(workspace==Workspace.BASEMAP) {
+                                        OfflineMapScreen(local,position,::open)
+                                    } else if(collection!=null && workspace in listOf(Workspace.POINT,Workspace.CONTINUOUS,Workspace.NEW_PROJECT)) {
                                         CollectionScreen(workspace,local,gnss,collection,onStartGnss,onStopGnss)
                                         OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
                                     } else WorkspaceDetail(workspace,position,gnss,onStartGnss,onStopGnss){detail=null}
                                 }
                                 else when(Destination.valueOf(page)) {
                                     Destination.HOME -> PremiumDashboard(position,gnss,local,::navigate,::open)
-                                    Destination.MAP -> WorkspacePage(Destination.MAP,"Survey map","Spatial workspace",::open)
+                                    Destination.MAP -> OfflineMapScreen(local,position,::open)
                                     Destination.SURVEY -> WorkspacePage(Destination.SURVEY,"Field survey","Observation workspace",::open)
                                     Destination.TOOLS -> WorkspacePage(Destination.TOOLS,"Engineering tools","COGO workspace",::open)
                                     Destination.PROJECTS -> {
@@ -127,7 +129,7 @@ import com.surveyx.gnss.v3.core.*
         text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text("A native workspace for engineering surveying.")
             Text("Home • Check positioning status and open survey workspaces.")
-            Text("Map • Review the future spatial tools.")
+            Text("Map • Plot and inspect saved survey points offline.")
             Text("Survey • Access observation and receiver interfaces.")
             Text("Tools & Projects • Explore engineering workflows and project setup.")
             Text("Phone GNSS can be started with precise location permission. Projects and point collection use local files. External receivers are not yet enabled.")

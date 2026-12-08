@@ -13,7 +13,7 @@ enum class Workspace(
     RECEIVER("Receiver manager","Bluetooth, USB and TCP connections",Destination.SURVEY,7,listOf("Receiver name","Connection type"),"Connect receiver"),
     NTRIP("NTRIP corrections","Caster configuration and correction stream",Destination.SURVEY,7,listOf("Caster host","Port","Mountpoint","Username","Password"),"Start corrections"),
     QA("Quality assurance","Review observation quality and tolerance",Destination.SURVEY,8,listOf("Horizontal tolerance (m)","Vertical tolerance (m)"),"Validate observations"),
-    BASEMAP("Map layers","Basemap, offline regions and survey layers",Destination.MAP,6,listOf("Region name"),"Download region"),
+    BASEMAP("Map layers","Offline UTM grid and survey layers",Destination.MAP,6,listOf(),"Open map"),
     CAD("CAD viewer","Inspect design drawings and survey overlays",Destination.MAP,9,listOf(),"Open drawing"),
     STAKEOUT("Point stakeout","Navigate to a design coordinate",Destination.TOOLS,8,listOf("Target easting (m)","Target northing (m)","Design elevation (m)","Tolerance (m)"),"Start stakeout"),
     DISTANCE("Distance & bearing","Inverse coordinate geometry",Destination.TOOLS,8,listOf("Point A","Point B"),"Calculate"),

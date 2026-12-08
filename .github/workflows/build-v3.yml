@@ -28,10 +28,10 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp v3/build/outputs/apk/debug/v3-debug.apk dist/SurveyX_GNSS_Pro_3.0-alpha.4.apk
+          cp v3/build/outputs/apk/debug/v3-debug.apk dist/SurveyX_GNSS_Pro_3.0-alpha.5.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: SurveyX-V3-alpha-4-APK
+          name: SurveyX-V3-alpha-5-APK
           path: dist/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

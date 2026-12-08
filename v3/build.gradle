@@ -10,8 +10,8 @@ android {
         applicationId 'com.surveyx.gnss.v3'
         minSdk 29
         targetSdk 35
-        versionCode 30004
-        versionName '3.0.0-alpha.4'
+        versionCode 30005
+        versionName '3.0.0-alpha.5'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     buildFeatures { compose true }
