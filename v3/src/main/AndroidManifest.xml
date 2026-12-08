@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
-    <application android:label="SurveyX GNSS Pro 3 Alpha" android:icon="@drawable/ic_surveyx" android:allowBackup="false" android:theme="@style/Theme.SurveyX">
+    <application android:label="SurveyX GNSS Pro 3 Alpha" android:icon="@drawable/ic_surveyx" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/Theme.SurveyX">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

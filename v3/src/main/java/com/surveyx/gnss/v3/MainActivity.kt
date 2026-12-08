@@ -24,9 +24,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: FoundationViewModel = viewModel()
             val gnss by vm.gnssState.collectAsStateWithLifecycle()
-            val bluetoothPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if(granted) vm.receiver.paired() }
+            val bluetoothPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if(granted) vm.receiver.paired() else vm.bluetoothDenied() }
             val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-                if(result[Manifest.permission.ACCESS_FINE_LOCATION]==true) vm.startGnss() else vm.stopGnss()
+                if(result[Manifest.permission.ACCESS_FINE_LOCATION]==true) vm.startGnss() else vm.permissionDenied()
             }
             DisposableEffect(vm) {
                 val observer=LifecycleEventObserver { _,event -> if(event==Lifecycle.Event.ON_STOP) vm.stopGnss() }

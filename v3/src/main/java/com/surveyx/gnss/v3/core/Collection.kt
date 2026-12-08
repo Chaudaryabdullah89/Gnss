@@ -11,7 +11,7 @@ object CollectionRules {
         require(limit.isFinite() && limit>0){"Accuracy limit must be positive"}
         require(p.fix in listOf(FixState.PHONE,FixState.SINGLE,FixState.DGNSS,FixState.FLOAT,FixState.FIXED)){"A fresh GNSS position is required"}
         require(p.timestampMillis?.let{now-it in 0..10000}==true){"Position is stale"}
-        require(p.easting?.isFinite()==true && p.northing?.isFinite()==true && p.crs!=null){"UTM coordinates unavailable"}
+        require(p.easting?.let{it.isFinite()&&it in 0.0..1000000.0}==true && p.northing?.let{it.isFinite()&&it in 0.0..10000000.0}==true && p.crs?.let{Interchange.validCrs(it)}==true){"UTM coordinates unavailable"}
         require(crs==null || p.crs==crs){"Coordinate zone differs from project; create another project"}
         require(p.horizontalAccuracy?.let{it.isFinite() && it>=0 && it<=limit}==true){"Horizontal accuracy exceeds limit or is unknown"}
     }

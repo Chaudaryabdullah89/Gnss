@@ -35,7 +35,7 @@ object SurveyJson {
 class LocalSurveyFiles(context:Context) {
     private val file=AtomicFile(File(context.filesDir,"survey-projects-v1.json"))
     fun read():LocalSurvey {
-        if(!file.baseFile.exists() && !File(file.baseFile.path+".bak").exists()) return LocalSurvey()
+        if(!file.baseFile.exists() && !File(file.baseFile.path+".bak").exists() && !File(file.baseFile.path+".new").exists()) return LocalSurvey()
         return SurveyJson.decode(file.readFully().toString(Charsets.UTF_8))
     }
     fun write(value:LocalSurvey) {

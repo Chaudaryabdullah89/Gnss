@@ -79,7 +79,7 @@ private data class CivilOutput(val lines:List<String>,val profile:List<GridPoint
             var query by rememberSaveable{mutableStateOf("")}
             val pts=SurveyMap.points(local.survey.active).filter{it.height?.isFinite()==true}
             if(pts.isNotEmpty()){
-                Text("Append saved elevated points in alignment order (ellipsoidal height)")
+                Text("Append elevated points in alignment order; imported heights may use a different datum.")
                 OutlinedTextField(query,{query=it},label={Text("Find point")},enabled=!busy,modifier=Modifier.fillMaxWidth())
                 pts.filter{it.name.contains(query,true)}.take(6).forEach{p->
                     TextButton(onClick={input=(input.trimEnd()+"\n"+p.e+","+p.n+","+p.height).trimStart();output=null;error=null},enabled=!busy){Text("Append "+p.name)}

@@ -81,7 +81,7 @@ class ExternalReceiver(context:Context,private val scope:CoroutineScope) {
             val freshness=launch {
                 while(isActive){delay(1000);val last=gga
                     if(token==generation && mutable.value.connected && last!=null && SystemClock.elapsedRealtime()-last.second>5000){
-                        mutable.update{it.copy(position=PositionStatus(source="Receiver"),message="Receiver position stale")}
+                        mutable.update{if(token==generation)it.copy(position=PositionStatus(source="Receiver"),message="Receiver position stale")else it}
                     }
                 }
             }
@@ -89,8 +89,8 @@ class ExternalReceiver(context:Context,private val scope:CoroutineScope) {
                 withContext(Dispatchers.IO){
                     val (input,out)=Session(token).open()
                     synchronized(lock){if(token!=generation)throw CancellationException();output=out}
-                    if(token==generation)mutable.update{it.copy(connecting=false,connected=true,message="Connected; waiting for NMEA")}
-                    var current:Gga?=null;var gst:Gst?=null;var received=0L
+                    mutable.update{if(token==generation)it.copy(connecting=false,connected=true,message="Connected; waiting for NMEA")else it}
+                    var current:Gga?=null;var gst:Gst?=null;var gstAt=0L;var received=0L;var lastEpoch:String?=null
                     val buffer=ByteArrayOutputStream(300)
                     while(token==generation){
                         val b=input.read();if(b<0)throw EOFException("Receiver disconnected")
@@ -100,16 +100,19 @@ class ExternalReceiver(context:Context,private val scope:CoroutineScope) {
                             val line=buffer.toString("US-ASCII").trimEnd('\r');buffer.reset()
                             val parsed=Nmea.gga(line)
                             if(parsed!=null){
-                                current=parsed;received=System.currentTimeMillis()
                                 val now=SystemClock.elapsedRealtime()
+                                // Repeated GGA epochs must not refresh the observation or count as new samples.
+                                if(parsed.fix!=FixState.NO_FIX && lastEpoch?.let{Nmea.sameEpoch(it,parsed.utc)}==true)continue
+                                lastEpoch=parsed.utc
+                                current=parsed;received=System.currentTimeMillis()
                                 if(token!=generation)break
                                 if(parsed.fix!=FixState.NO_FIX)gga=parsed.raw to now else gga=null
                                 // GST must have been received in this epoch; clear older matches.
-                                val p=Nmea.position(parsed,gst?.takeIf{Nmea.sameEpoch(it.utc,parsed.utc)},received)
+                                val p=Nmea.position(parsed,gst?.takeIf{now-gstAt in 0..2000 && Nmea.sameEpoch(it.utc,parsed.utc)},received)
                                 gst=null
                                 mutable.update{if(token==generation)it.copy(position=p,message="Receiver "+p.fix.label)else it}
                             }else Nmea.gst(line)?.let{value->
-                                gst=value
+                                gst=value;gstAt=SystemClock.elapsedRealtime()
                                 val g=current
                                 if(g!=null && System.currentTimeMillis()-received in 0..2000 && Nmea.sameEpoch(g.utc,value.utc)){
                                     val p=Nmea.position(g,value,received)

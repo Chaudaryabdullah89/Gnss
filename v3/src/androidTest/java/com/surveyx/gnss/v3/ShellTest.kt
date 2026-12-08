@@ -14,7 +14,7 @@ class ShellTest {
             SurveyTheme(appearance) { SurveyShell(appearance,PositionStatus(),{appearance=it}) }
         }
         compose.onNodeWithText("Field dashboard").assertIsDisplayed()
-        compose.onNodeWithText("GNSS engine not connected").assertIsDisplayed()
+        compose.onNodeWithText("GNSS engine not connected").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("tab-MAP").performClick()
         compose.onNodeWithText("Survey map").assertIsDisplayed()
         compose.onNodeWithTag("tab-PROJECTS").performClick()

@@ -54,7 +54,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 9",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • QA",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -219,7 +219,7 @@ import com.surveyx.gnss.v3.core.*
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         NavGlyph(item.tab)
                         Text(item.title,style=MaterialTheme.typography.titleMedium)
-                        Text("Preview",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Open workspace",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -232,8 +232,8 @@ import com.surveyx.gnss.v3.core.*
     SectionTitle(title,subtitle)
     when(tab) {
         Destination.MAP -> {EmptyPlot("No map or survey data");PhaseNotice(6,"Real basemaps and survey layers are not connected yet.")}
-        Destination.PROJECTS -> PhaseNotice(3,"Projects are stored in private local files. V2 projects remain separate.")
-        Destination.SURVEY -> PhaseNotice(4,"Phone GNSS and compatible external receivers are supported.")
+        Destination.PROJECTS -> Text("Projects are stored in private local files. V2 projects remain separate.")
+        Destination.SURVEY -> Text("Phone GNSS and compatible external receivers are supported.")
         Destination.TOOLS -> Text("Grid calculations, stakeout and control checks run locally. Verify results before field use.")
         else -> Unit
     }
@@ -249,7 +249,7 @@ import com.surveyx.gnss.v3.core.*
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(item.title,style=MaterialTheme.typography.titleMedium)
                     Text(item.subtitle,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Phase "+item.phase+" • Preview",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                    Text(if(item==Workspace.CRS) "Reference information" else "Open workspace",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",style=MaterialTheme.typography.titleLarge)
             }

@@ -148,7 +148,7 @@ private fun number(s:String,label:String):Double=s.trim().toDoubleOrNull()?.take
             OutlinedTextField(query,{query=it},label={Text("Find target point")},singleLine=true,modifier=Modifier.fillMaxWidth())
             saved.filter{it.name.contains(query,true)}.take(8).forEach{s->
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    TextButton(onClick={e=s.e.toString();n=s.n.toString();h=s.height?.toString()?:""}){Text(s.name+" → "+if(mode=="Point")"target" else "start")}
+                    TextButton(onClick={e=s.e.toString();n=s.n.toString();h=if(s.source=="Imported")"" else s.height?.toString()?:""}){Text(s.name+" → "+if(mode=="Point")"target" else "start")}
                     if(mode=="Line")TextButton(onClick={e2=s.e.toString();n2=s.n.toString()}){Text("Set end")}
                 }
             }
@@ -176,7 +176,7 @@ private fun number(s:String,label:String):Double=s.trim().toDoubleOrNull()?.take
             Text("Move east "+fmt(r.deltaE)+" m • north "+fmt(r.deltaN)+" m (signed)")
             line?.let{Text("Chainage: "+fmt(it.chainage)+" m • Right offset: "+fmt(it.offsetRight)+" m")}
             r.deltaH?.let{Text((if(it>=0)"Fill to target: "else "Cut to target: ")+fmt(abs(it))+" m (ellipsoidal height difference only)")}
-            Text("Not a heading sensor or surveyed tolerance certificate. Independently verify control and accuracy.")
+            Text("Not a heading sensor or surveyed tolerance certificate. Independently verify control and accuracy. Enter design height only if its vertical reference matches the live position.")
         }
     }.onFailure{FieldPanel{Text(it.message?:"Awaiting valid input",color=MaterialTheme.colorScheme.onSurfaceVariant)}}
 }

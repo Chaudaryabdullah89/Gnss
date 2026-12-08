@@ -25,9 +25,11 @@ class FoundationViewModel(app: Application) : AndroidViewModel(app) {
     val collection = CollectionController(app,viewModelScope,gnssState)
     fun startGnss() { collection.stop(); receiver.disconnect(); gnss.start() }
     fun prepareReceiver() { collection.stop(); gnss.stop(); receiver.disconnect() }
-    fun stopGnss() { collection.stop(); gnss.stop() }
+    fun stopGnss() { collection.stop(); gnss.stop(); receiver.disconnect() }
     override fun onCleared() { collection.stop(); gnss.stop(); receiver.disconnect(); super.onCleared() }
     fun setAppearance(value: Appearance) { viewModelScope.launch { try { preferences.setAppearance(value) } catch(e: IOException) { _error.value="Unable to save appearance. Try again." } } }
     fun finishIntro() { viewModelScope.launch { try { preferences.finishIntro() } catch(e: IOException) { _error.value="Unable to save introduction preference. Try again." } } }
+    fun permissionDenied() { stopGnss(); _error.value="Precise location permission is required for phone GNSS." }
+    fun bluetoothDenied() { _error.value="Bluetooth connection permission is required." }
     fun clearError() { _error.value=null }
 }

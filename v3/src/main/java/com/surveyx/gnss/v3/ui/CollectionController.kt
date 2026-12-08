@@ -25,6 +25,7 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
         mutex.withLock {
             require(mutable.value.ready){"Local file is unavailable"}
             val next=block(mutable.value.survey)
+            Interchange.validate(next)
             withContext(NonCancellable){
                 withContext(Dispatchers.IO){files.write(next)}
                 mutable.value=mutable.value.copy(survey=next)
@@ -57,17 +58,17 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
     fun edit(key:String,name:String,code:String)=task {
         require(job?.isCompleted!=false){"Stop collection first"}
         require(name.isNotBlank() && name.length<=80 && code.length<=120){"Invalid point name or code"}
-        change{s->val p=requireNotNull(s.active);require(p.points.none{it.key!=key && it.name.equals(name.trim(),true)}){"Point ID already exists"};replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(name=name.trim(),code=code.trim()) else it}))}
+        change{s->val p=requireNotNull(s.active);require(p.points.any{it.key==key}){"Point no longer exists in active project"};require(p.points.none{it.key!=key && it.name.equals(name.trim(),true)}){"Point ID already exists"};replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(name=name.trim(),code=code.trim()) else it}))}
         message("Point details updated")
     }
-    fun delete(key:String,deleted:Boolean)=task {require(job?.isCompleted!=false){"Stop collection first"};change{s->val p=requireNotNull(s.active);replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(deleted=deleted)else it}))};message(if(deleted)"Point moved to trash" else "Point restored")}
+    fun delete(key:String,deleted:Boolean)=task {require(job?.isCompleted!=false){"Stop collection first"};change{s->val p=requireNotNull(s.active);require(p.points.any{it.key==key}){"Point no longer exists in active project"};replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(deleted=deleted)else it}))};message(if(deleted)"Point moved to trash" else "Point restored")}
     private suspend fun save(p:PositionStatus,name:String,code:String,samples:Int,limit:Double,projectKey:String):SurveyPoint {
         var result:SurveyPoint?=null
         change{s->
             val project=requireNotNull(s.active){"Create or select a project"}
             require(project.key==projectKey){"Project changed"}
             CollectionRules.validate(p,project.crs,limit,System.currentTimeMillis())
-            require(p.timestampMillis!=lastCapture){"Wait for a new GNSS observation"}
+            require(p.timestampMillis!=lastCapture && project.points.none{it.time==p.timestampMillis && it.source==p.source}){"Wait for a new GNSS observation"}
             val id=name.trim().ifBlank{CollectionRules.nextName(project,"P")}
             require(id.length<=80 && code.length<=120){"Point ID or code too long"}
             require(project.points.none{it.name.equals(id,true)}){"Point ID already exists"}

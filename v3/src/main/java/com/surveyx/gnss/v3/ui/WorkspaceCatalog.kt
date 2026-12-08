@@ -25,7 +25,7 @@ enum class Workspace(
     EARTHWORKS("Earthworks","Cut, fill and surface volumes",Destination.TOOLS,9,listOf("Existing surface","Design surface"),"Calculate volume"),
     CONTOURS("Contours","TIN and elevation contours",Destination.TOOLS,9,listOf("Surface","Contour interval (m)"),"Generate contours"),
     NEW_PROJECT("Create project","Project metadata and survey reference",Destination.PROJECTS,3,listOf("Project name","Description","Coordinate system"),"Create project"),
-    CRS("Coordinate reference","Datum, projection and height reference",Destination.PROJECTS,3,listOf("Datum","Projection","UTM zone","Height reference"),"Save reference"),
+    CRS("Coordinate reference","Datum, projection and height reference",Destination.PROJECTS,3,listOf(),"View reference"),
     DATA("Data manager","Import, export, backup and restore",Destination.PROJECTS,10,listOf(),"Choose file"),
     REPORTS("Survey reports","Project documentation and observations",Destination.PROJECTS,10,listOf("Report title"),"Generate report"),
     DIAGNOSTICS("Diagnostics","Connection and build information",Destination.SURVEY,7,listOf(),"Start logging");
