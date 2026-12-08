@@ -25,7 +25,8 @@ import com.surveyx.gnss.v3.core.*
 @Composable fun SurveyShell(
     appearance: Appearance, position: PositionStatus, onAppearance: (Appearance) -> Unit,
     showIntro: Boolean = false, onFinishIntro: () -> Unit = {},
-    error: String? = null, onClearError: () -> Unit = {}
+    error: String? = null, onClearError: () -> Unit = {},
+    gnss: PhoneGnssState = PhoneGnssState(), onStartGnss: () -> Unit = {}, onStopGnss: () -> Unit = {}
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.HOME) }
     var detail by rememberSaveable { mutableStateOf<Workspace?>(null) }
@@ -50,7 +51,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 2",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 3",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -78,9 +79,9 @@ import com.surveyx.gnss.v3.core.*
                             Column(Modifier.widthIn(max=760.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
-                                if(workspace!=null) WorkspaceDetail(workspace,position){detail=null}
+                                if(workspace!=null) WorkspaceDetail(workspace,position,gnss,onStartGnss,onStopGnss){detail=null}
                                 else when(Destination.valueOf(page)) {
-                                    Destination.HOME -> PremiumDashboard(position,::navigate,::open)
+                                    Destination.HOME -> PremiumDashboard(position,gnss,::navigate,::open)
                                     Destination.MAP -> WorkspacePage(Destination.MAP,"Survey map","Spatial workspace",::open)
                                     Destination.SURVEY -> WorkspacePage(Destination.SURVEY,"Field survey","Observation workspace",::open)
                                     Destination.TOOLS -> WorkspacePage(Destination.TOOLS,"Engineering tools","COGO workspace",::open)
@@ -117,7 +118,7 @@ import com.surveyx.gnss.v3.core.*
             Text("Map • Review the future spatial tools.")
             Text("Survey • Access observation and receiver interfaces.")
             Text("Tools & Projects • Explore engineering workflows and project setup.")
-            Text("This alpha is a UI preview. Location permissions are not requested, and measurement, project storage and hardware controls are disabled.")
+            Text("Phone GNSS can be started with precise location permission. External receivers, project storage and point recording are not yet enabled.")
         }},
         confirmButton={Button(onClick={if(help) help=false else onFinishIntro()}) {Text(if(help) "Close" else "Explore app")}}
     )
@@ -155,7 +156,7 @@ import com.surveyx.gnss.v3.core.*
     }
 }
 
-@Composable private fun PremiumDashboard(position:PositionStatus,navigate:(Destination)->Unit,open:(Workspace)->Unit) {
+@Composable private fun PremiumDashboard(position:PositionStatus,gnss:PhoneGnssState,navigate:(Destination)->Unit,open:(Workspace)->Unit) {
     SectionTitle("Field dashboard","Your surveying workspace at a glance")
     FieldPanel {
         Text("ACTIVE PROJECT",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -167,7 +168,7 @@ import com.surveyx.gnss.v3.core.*
             Text("POSITION STATUS",Modifier.weight(1f),style=MaterialTheme.typography.labelMedium)
             FixIndicator(position.fix)
         }
-        Text("GNSS engine not connected",style=MaterialTheme.typography.titleMedium)
+        Text(gnss.message,style=MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             FieldMetric("Easting",position.easting,Modifier.weight(1f))
             FieldMetric("Northing",position.northing,Modifier.weight(1f))
@@ -193,15 +194,15 @@ import com.surveyx.gnss.v3.core.*
             }
         }
     }
-    Text("Engineering preview • no live measurements are available.",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("Phone GNSS is not survey-grade RTK. Confirm all field measurements.",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
 @Composable private fun WorkspacePage(tab:Destination,title:String,subtitle:String,open:(Workspace)->Unit) {
     var query by rememberSaveable(tab.name) {mutableStateOf("")}
     SectionTitle(title,subtitle)
     when(tab) {
         Destination.MAP -> {EmptyPlot("No map or survey data");PhaseNotice(6,"Real basemaps and survey layers are not connected yet.")}
-        Destination.PROJECTS -> PhaseNotice(3,"No project database is connected. Your V2 projects remain separate.")
-        Destination.SURVEY -> PhaseNotice(4,"The observation engine is not connected in this preview.")
+        Destination.PROJECTS -> PhaseNotice(3,"Project files will be stored locally on this device; V2 projects remain separate.")
+        Destination.SURVEY -> PhaseNotice(4,"Phone GNSS is available; external receiver and recording tools are planned.")
         Destination.TOOLS -> PhaseNotice(8,"Engineering calculations are not enabled until their validation phase.")
         else -> Unit
     }
@@ -224,8 +225,13 @@ import com.surveyx.gnss.v3.core.*
         }
     }
 }
-@Composable private fun WorkspaceDetail(item:Workspace,position:PositionStatus,onBack:()->Unit) {
+@Composable private fun WorkspaceDetail(item:Workspace,position:PositionStatus,gnss:PhoneGnssState,onStartGnss:()->Unit,onStopGnss:()->Unit,onBack:()->Unit) {
     SectionTitle(item.title,item.subtitle)
+    if(item==Workspace.GNSS || item==Workspace.SATELLITES) {
+        LiveGnssPanel(gnss,item==Workspace.SATELLITES,onStartGnss,onStopGnss)
+        OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {Text("Back to workspace")}
+        return
+    }
     PhaseNotice(item.phase,"Interface preview. Data entry and execution will be enabled after the underlying feature is implemented and tested.")
     when(item) {
         Workspace.GNSS -> FieldPanel {

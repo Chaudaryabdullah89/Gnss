@@ -18,9 +18,14 @@ data class PositionStatus(
     val northing: Double? = null,
     val elevation: Double? = null,
     val horizontalAccuracy: Double? = null,
-    val satellites: Int? = null
+    val satellites: Int? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val verticalAccuracy: Double? = null,
+    val crs: String? = null,
+    val timestampMillis: Long? = null
 )
 object BuildStage {
-    const val label = "3.0 ALPHA 2"
-    const val hardwareAvailable = false
+    const val label = "3.0 ALPHA 3"
+    const val hardwareAvailable = false // External receiver engine is not implemented
 }

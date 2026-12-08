@@ -1,8 +1,6 @@
 name: SurveyX V3 Alpha APK
 on:
   workflow_dispatch:
-  push:
-    branches: [develop-v3]
 permissions:
   contents: read
 jobs:
@@ -30,10 +28,10 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp v3/build/outputs/apk/debug/v3-debug.apk dist/SurveyX_GNSS_Pro_3.0-alpha.2.apk
+          cp v3/build/outputs/apk/debug/v3-debug.apk dist/SurveyX_GNSS_Pro_3.0-alpha.3.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: SurveyX-V3-alpha-2-APK
+          name: SurveyX-V3-alpha-3-APK
           path: dist/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

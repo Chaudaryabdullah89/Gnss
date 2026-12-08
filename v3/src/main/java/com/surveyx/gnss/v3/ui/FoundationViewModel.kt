@@ -17,7 +17,11 @@ class FoundationViewModel(app: Application) : AndroidViewModel(app) {
     val introSeen = preferences.introSeen.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
-    val position = PositionStatus()
+    private val gnss = com.surveyx.gnss.v3.data.PhoneGnss(app)
+    val gnssState = gnss.state
+    fun startGnss() { gnss.start() }
+    fun stopGnss() { gnss.stop() }
+    override fun onCleared() { gnss.stop(); super.onCleared() }
     fun setAppearance(value: Appearance) { viewModelScope.launch { try { preferences.setAppearance(value) } catch(e: IOException) { _error.value="Unable to save appearance. Try again." } } }
     fun finishIntro() { viewModelScope.launch { try { preferences.finishIntro() } catch(e: IOException) { _error.value="Unable to save introduction preference. Try again." } } }
     fun clearError() { _error.value=null }
