@@ -1,5 +1,7 @@
 package com.surveyx.gnss.v3.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,78 +14,113 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.surveyx.gnss.v3.core.*
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun SurveyShell(appearance: Appearance, position: PositionStatus, onAppearance: (Appearance) -> Unit) {
+@Composable fun SurveyShell(
+    appearance: Appearance, position: PositionStatus, onAppearance: (Appearance) -> Unit,
+    showIntro: Boolean = false, onFinishIntro: () -> Unit = {},
+    error: String? = null, onClearError: () -> Unit = {}
+) {
     var destination by rememberSaveable { mutableStateOf(Destination.HOME) }
+    var detail by rememberSaveable { mutableStateOf<Workspace?>(null) }
     var settings by rememberSaveable { mutableStateOf(false) }
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        BrandMark()
-                        Column {
-                            Text("SURVEYX",style=MaterialTheme.typography.titleLarge)
-                            Text("GNSS PRO • ALPHA 1",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+    var help by rememberSaveable { mutableStateOf(false) }
+    val snackbar=remember { SnackbarHostState() }
+    LaunchedEffect(error) { if(error!=null) { snackbar.showSnackbar(error);onClearError() } }
+    fun navigate(tab:Destination) { destination=tab;detail=null }
+    fun open(workspace:Workspace) { destination=workspace.tab;detail=workspace }
+    BackHandler(enabled=detail!=null || destination!=Destination.HOME) {
+        if(detail!=null) detail=null else navigate(Destination.HOME)
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide=maxWidth>=720.dp
+        Scaffold(
+            containerColor=MaterialTheme.colorScheme.background,
+            snackbarHost={SnackbarHost(snackbar)},
+            topBar={
+                TopAppBar(
+                    title={
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                            BrandMark()
+                            Column {
+                                Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
+                                Text("GNSS PRO • ALPHA 2",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                            }
                         }
-                    }
-                },
-                actions = { TextButton(onClick={settings=true}) { Text("Settings") } },
-                colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface)
-            )
-        },
-        bottomBar = {
-            NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
+                    },
+                    navigationIcon={if(detail!=null) TextButton(onClick={detail=null}) {Text("Back")}},
+                    actions={TextButton(onClick={settings=true}) {Text("Settings")}},
+                    colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface)
+                )
+            },
+            bottomBar={if(!wide) NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
                 Destination.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected=destination==tab,
-                        onClick={destination=tab},
-                        icon={NavGlyph(tab)},
-                        label={Text(tab.label,maxLines=1)},
-                        modifier=Modifier.testTag("tab-"+tab.name)
-                    )
+                    NavigationBarItem(selected=destination==tab,onClick={navigate(tab)},icon={NavGlyph(tab)},label={Text(tab.label,maxLines=1)},modifier=Modifier.testTag("tab-"+tab.name))
                 }
-            }
-        }
-    ) { inner ->
-        Box(Modifier.fillMaxSize().padding(inner),contentAlignment=Alignment.TopCenter) {
-            Column(Modifier.widthIn(max=760.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                when(destination) {
-                    Destination.HOME -> Dashboard(position) { destination=it }
-                    Destination.MAP -> FeaturePage("Survey map","Spatial workspace","Coordinate plot and MapLibre basemaps will be connected in Phase 6.",listOf("Offline map regions","Survey geometry and layers","Live position and point selection"))
-                    Destination.SURVEY -> FeaturePage("Field survey","Observation workspace","The observation engine is not connected in this foundation build.",listOf("Point collection","Continuous recording","Receiver connection and RTK quality"))
-                    Destination.TOOLS -> FeaturePage("Engineering tools","COGO workspace","Engineering calculations will be added and validated in later phases.",listOf("Distance and bearing","Polygon area","Stakeout and traverse"))
-                    Destination.PROJECTS -> FeaturePage("Projects","Project workspace","No project database is connected yet. Room persistence is planned for Phase 3.",listOf("Create and manage projects","Coordinate reference systems","Import, export and recovery"))
+            }}
+        ) { inner ->
+            Row(Modifier.fillMaxSize().padding(inner)) {
+                if(wide) NavigationRail(containerColor=MaterialTheme.colorScheme.surface) {
+                    Destination.entries.forEach { tab ->
+                        NavigationRailItem(selected=destination==tab,onClick={navigate(tab)},icon={NavGlyph(tab)},label={Text(tab.label)},modifier=Modifier.testTag("tab-"+tab.name))
+                    }
                 }
-            }
-        }
-    }
-    if(settings) {
-        AlertDialog(onDismissRequest={settings=false},title={Text("Appearance")},
-            text={
-                Column {
-                    Text("Choose the display mode for your field environment.")
-                    Appearance.entries.forEach { mode ->
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            RadioButton(selected=mode==appearance,onClick={onAppearance(mode)})
-                            TextButton(onClick={onAppearance(mode)}) { Text(mode.label) }
+                Box(Modifier.weight(1f).fillMaxHeight(),contentAlignment=Alignment.TopCenter) {
+                    val route=detail?.name ?: destination.name
+                    Crossfade(targetState=route,label="workspace transition") { page ->
+                        key(page) {
+                            Column(Modifier.widthIn(max=760.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                                verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                                val workspace=Workspace.entries.firstOrNull{it.name==page}
+                                if(workspace!=null) WorkspaceDetail(workspace,position){detail=null}
+                                else when(Destination.valueOf(page)) {
+                                    Destination.HOME -> PremiumDashboard(position,::navigate,::open)
+                                    Destination.MAP -> WorkspacePage(Destination.MAP,"Survey map","Spatial workspace",::open)
+                                    Destination.SURVEY -> WorkspacePage(Destination.SURVEY,"Field survey","Observation workspace",::open)
+                                    Destination.TOOLS -> WorkspacePage(Destination.TOOLS,"Engineering tools","COGO workspace",::open)
+                                    Destination.PROJECTS -> WorkspacePage(Destination.PROJECTS,"Projects","Project workspace",::open)
+                                }
+                            }
                         }
                     }
-                    Text("SurveyX "+BuildStage.label,style=MaterialTheme.typography.labelMedium)
                 }
-            },confirmButton={TextButton(onClick={settings=false}) {Text("Done")}})
+            }
+        }
     }
+    if(settings) AlertDialog(
+        onDismissRequest={settings=false},title={Text("Appearance")},
+        text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())) {
+            Text("Choose a display mode for your field environment.")
+            Appearance.entries.forEach { mode ->
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    RadioButton(selected=mode==appearance,onClick={onAppearance(mode)},modifier=Modifier.testTag("theme-"+mode.name))
+                    TextButton(onClick={onAppearance(mode)}) {Text(mode.label)}
+                }
+            }
+            HorizontalDivider()
+            TextButton(onClick={settings=false;help=true}) {Text("About & field guide")}
+            Text("SurveyX "+BuildStage.label,style=MaterialTheme.typography.labelMedium)
+        }},confirmButton={TextButton(onClick={settings=false}){Text("Done")}}
+    )
+    if(help || showIntro) AlertDialog(
+        onDismissRequest={if(help) help=false else onFinishIntro()},
+        title={Text(if(help) "Field guide" else "Welcome to SurveyX")},
+        text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Text("A native workspace for engineering surveying.")
+            Text("Home • Check positioning status and open survey workspaces.")
+            Text("Map • Review the future spatial tools.")
+            Text("Survey • Access observation and receiver interfaces.")
+            Text("Tools & Projects • Explore engineering workflows and project setup.")
+            Text("This alpha is a UI preview. Location permissions are not requested, and measurement, project storage and hardware controls are disabled.")
+        }},
+        confirmButton={Button(onClick={if(help) help=false else onFinishIntro()}) {Text(if(help) "Close" else "Explore app")}}
+    )
 }
 @Composable private fun BrandMark() {
     val color=MaterialTheme.colorScheme.primary
@@ -117,67 +154,116 @@ import com.surveyx.gnss.v3.core.*
         }
     }
 }
-@Composable private fun Dashboard(position: PositionStatus, navigate: (Destination)->Unit) {
-    Text("Field dashboard",style=MaterialTheme.typography.headlineLarge)
-    Text("Your workspace at a glance",color=MaterialTheme.colorScheme.onSurfaceVariant)
-    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),shape=RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text("POSITION STATUS",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            AssistChip(onClick={},enabled=false,label={Text(position.fix.label)})
-            Text("GNSS engine not connected",style=MaterialTheme.typography.titleMedium)
-            HorizontalDivider()
-            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Metric("Easting",position.easting,Modifier.weight(1f))
-                Metric("Northing",position.northing,Modifier.weight(1f))
+
+@Composable private fun PremiumDashboard(position:PositionStatus,navigate:(Destination)->Unit,open:(Workspace)->Unit) {
+    SectionTitle("Field dashboard","Your surveying workspace at a glance")
+    FieldPanel {
+        Text("ACTIVE PROJECT",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("No project selected",style=MaterialTheme.typography.titleLarge)
+        OutlinedButton(onClick={navigate(Destination.PROJECTS)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {Text("Open projects")}
+    }
+    FieldPanel {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text("POSITION STATUS",Modifier.weight(1f),style=MaterialTheme.typography.labelMedium)
+            FixIndicator(position.fix)
+        }
+        Text("GNSS engine not connected",style=MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            FieldMetric("Easting",position.easting,Modifier.weight(1f))
+            FieldMetric("Northing",position.northing,Modifier.weight(1f))
+        }
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            FieldMetric("Elevation",position.elevation,Modifier.weight(1f))
+            FieldMetric("H. accuracy",position.horizontalAccuracy,Modifier.weight(1f))
+        }
+        Text("Satellites: "+(position.satellites?.toString()?:"—"),color=MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick={open(Workspace.GNSS)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {Text("Position details")}
+    }
+    Text("Quick workspaces",style=MaterialTheme.typography.titleLarge)
+    listOf(Workspace.POINT,Workspace.STAKEOUT,Workspace.RECEIVER,Workspace.SATELLITES,Workspace.NTRIP,Workspace.NEW_PROJECT).chunked(2).forEach { pair ->
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            pair.forEach { item ->
+                OutlinedCard(onClick={open(item)},modifier=Modifier.weight(1f).heightIn(min=110.dp)) {
+                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        NavGlyph(item.tab)
+                        Text(item.title,style=MaterialTheme.typography.titleMedium)
+                        Text("Preview",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Metric("Elevation",position.elevation,Modifier.weight(1f))
-                Metric("H. accuracy",position.horizontalAccuracy,Modifier.weight(1f))
-            }
-            Text("Satellites: "+(position.satellites?.toString()?:"—"),color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    Text("Workspaces",style=MaterialTheme.typography.titleLarge)
-    listOf(Destination.SURVEY to "Record and inspect observations",Destination.MAP to "Explore survey geometry",Destination.TOOLS to "Engineering calculations",Destination.PROJECTS to "Organize project data").forEach { (tab,description) ->
-        OutlinedCard(onClick={navigate(tab)},modifier=Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                Surface(shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.primaryContainer) {
-                    Box(Modifier.padding(12.dp)){NavGlyph(tab)}
+    Text("Engineering preview • no live measurements are available.",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+}
+@Composable private fun WorkspacePage(tab:Destination,title:String,subtitle:String,open:(Workspace)->Unit) {
+    var query by rememberSaveable(tab.name) {mutableStateOf("")}
+    SectionTitle(title,subtitle)
+    when(tab) {
+        Destination.MAP -> {EmptyPlot("No map or survey data");PhaseNotice(6,"Real basemaps and survey layers are not connected yet.")}
+        Destination.PROJECTS -> PhaseNotice(3,"No project database is connected. Your V2 projects remain separate.")
+        Destination.SURVEY -> PhaseNotice(4,"The observation engine is not connected in this preview.")
+        Destination.TOOLS -> PhaseNotice(8,"Engineering calculations are not enabled until their validation phase.")
+        else -> Unit
+    }
+    OutlinedTextField(value=query,onValueChange={query=it},label={Text("Search workspaces")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("workspace-search"))
+    val matches=Workspace.forTab(tab,query)
+    if(matches.isEmpty()) Text("No matching workspaces",color=MaterialTheme.colorScheme.onSurfaceVariant)
+    matches.forEach { item ->
+        OutlinedCard(onClick={open(item)},modifier=Modifier.fillMaxWidth().testTag("workspace-"+item.name)) {
+            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.primaryContainer) {
+                    Box(Modifier.padding(12.dp)){NavGlyph(item.tab)}
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(tab.label,style=MaterialTheme.typography.titleMedium)
-                    Text(description,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(item.title,style=MaterialTheme.typography.titleMedium)
+                    Text(item.subtitle,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Phase "+item.phase+" • Preview",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",style=MaterialTheme.typography.titleLarge)
             }
         }
     }
-    Text("Engineering preview • no real measurements are available in this build.",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
-@Composable private fun Metric(label:String,value:Double?,modifier:Modifier=Modifier) {
-    Surface(modifier=modifier,shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.surfaceVariant) {
-        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text(label,style=MaterialTheme.typography.labelMedium)
-            Text(value?.let{String.format(java.util.Locale.ROOT,"%.3f m",it)}?:"—",style=MaterialTheme.typography.titleMedium,fontFamily=FontFamily.Monospace,fontWeight=FontWeight.Bold)
+@Composable private fun WorkspaceDetail(item:Workspace,position:PositionStatus,onBack:()->Unit) {
+    SectionTitle(item.title,item.subtitle)
+    PhaseNotice(item.phase,"Interface preview. Data entry and execution will be enabled after the underlying feature is implemented and tested.")
+    when(item) {
+        Workspace.GNSS -> FieldPanel {
+            FixIndicator(position.fix)
+            Text("Position source: not connected")
+            FieldMetric("Easting",position.easting,Modifier.fillMaxWidth())
+            FieldMetric("Northing",position.northing,Modifier.fillMaxWidth())
+            FieldMetric("Elevation",position.elevation,Modifier.fillMaxWidth())
+            FieldMetric("Horizontal accuracy",position.horizontalAccuracy,Modifier.fillMaxWidth())
+        }
+        Workspace.SATELLITES -> FieldPanel {
+            EmptyPlot("No satellite observations",true)
+            Text("Satellites in use: —")
+            Text("HDOP / VDOP / PDOP: —")
+        }
+        Workspace.STAKEOUT -> FieldPanel {
+            EmptyPlot("No target or position",true)
+            Text("Distance to target: —")
+            Text("Grid bearing: —")
+        }
+        Workspace.BASEMAP,Workspace.CAD -> EmptyPlot("No spatial data loaded")
+        Workspace.RECEIVER,Workspace.NTRIP -> FieldPanel {
+            Text("Connection status",style=MaterialTheme.typography.labelMedium)
+            Text("Disconnected",style=MaterialTheme.typography.titleLarge)
+        }
+        Workspace.DIAGNOSTICS -> FieldPanel {
+            Text("Build: "+BuildStage.label)
+            Text("Hardware engine: not connected")
+            Text("No connection logs available")
+        }
+        else -> Unit
+    }
+    if(item.fields.isNotEmpty()) FieldPanel {
+        Text("Configuration",style=MaterialTheme.typography.titleLarge)
+        item.fields.forEach { label ->
+            OutlinedTextField(value="",onValueChange={},label={Text(label)},enabled=false,modifier=Modifier.fillMaxWidth(),singleLine=true)
         }
     }
-}
-@Composable private fun FeaturePage(title:String,subtitle:String,description:String,features:List<String>) {
-    Text(title,style=MaterialTheme.typography.headlineLarge)
-    Text(subtitle,color=MaterialTheme.colorScheme.onSurfaceVariant)
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Text("NOT YET CONNECTED",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-            Text(description)
-        }
-    }
-    Text("Planned capabilities",style=MaterialTheme.typography.titleLarge)
-    features.forEach { feature ->
-        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)) {
-            Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
-                Text(feature,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
-                Text("Planned",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
+    Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("workspace-action")) {Text(item.action)}
+    OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {Text("Back to workspace")}
 }

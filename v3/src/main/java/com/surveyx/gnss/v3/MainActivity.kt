@@ -17,6 +17,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: FoundationViewModel = viewModel()
             val appearance by vm.appearance.collectAsStateWithLifecycle()
+            val introSeen by vm.introSeen.collectAsStateWithLifecycle()
+            val error by vm.error.collectAsStateWithLifecycle()
             val dark = appearance == Appearance.DARK || (appearance == Appearance.SYSTEM && isSystemInDarkTheme())
             SideEffect {
                 WindowCompat.getInsetsController(window,window.decorView).apply {
@@ -24,7 +26,7 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !dark
                 }
             }
-            SurveyTheme(appearance) { SurveyShell(appearance,vm.position,vm::setAppearance) }
+            SurveyTheme(appearance) { SurveyShell(appearance,vm.position,vm::setAppearance,!introSeen,vm::finishIntro,error,vm::clearError) }
         }
     }
 }

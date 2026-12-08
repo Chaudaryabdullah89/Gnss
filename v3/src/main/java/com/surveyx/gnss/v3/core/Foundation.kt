@@ -12,7 +12,6 @@ enum class Appearance(val label: String) {
 enum class FixState(val label: String) {
     NO_FIX("NO FIX"), PHONE("PHONE GNSS"), SINGLE("SINGLE"), DGNSS("DGNSS"), FLOAT("RTK FLOAT"), FIXED("RTK FIXED")
 }
-// Null means unobserved. Never derive an RTK fix from a phone location or a UI setting.
 data class PositionStatus(
     val fix: FixState = FixState.NO_FIX,
     val easting: Double? = null,
@@ -22,6 +21,6 @@ data class PositionStatus(
     val satellites: Int? = null
 )
 object BuildStage {
-    const val label = "3.0 ALPHA 1"
+    const val label = "3.0 ALPHA 2"
     const val hardwareAvailable = false
 }
