@@ -1,1 +1,24 @@
-# Gnss
+# SurveyX GNSS Pro 2.0 - engineering preview
+
+Android 10+ project, package com.surveyx.gnss. Rebuilt from the supplied HTML prototype. This source is not an APK, and no Android SDK was available in the preparation environment, so Android compilation, installation and real-device hardware tests remain outstanding. Do not use for construction setout or acceptance surveys without validation against independent control.
+
+## Build an APK in the cloud (no desktop required)
+1. Extract this ZIP on your phone. Create a private GitHub repository and upload the contents (not the containing folder). The root must contain `settings.gradle`, `build.gradle`, `app/`, `tests/` and `.github/workflows/build-apk.yml`. Hidden `.github` must be included; create its workflow file manually in GitHub if necessary.
+2. In GitHub, open Actions > Build SurveyX Android APK > Run workflow (or push to main/master to trigger the build). Actions must be enabled. If no workflow is visible, check that the workflow file is committed to the default branch.
+3. When a build succeeds, open its run > Artifacts > SurveyX-GNSS-Pro-debug-APK. Download the artifact, extract the included `app-debug.apk`, and install on Android after permitting installation from the trusted file manager/browser. The APK is a debug build, not a production-signed release. Never share credentials or private survey data in the repository.
+
+Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0; run `gradle :app:assembleDebug`. Output: `app/build/outputs/apk/debug/app-debug.apk`. Use a managed release keystore for a production release.
+
+## What is implemented
+- Native Android GPS in the foreground; browser GPS in the browser edition (requires a secure origin and location permission).
+- WGS84 UTM north/south conversion; set the correct zone for each project. Defaults to 43N as a starting point for the user in central Punjab, Pakistan. No local datum/geoid/grid-to-ground conversion.
+- Point IDs/codes, project separation, local WebView storage, CSV/XYZ exports and JSON backup/restore, coordinate-scaled north-up plot, imports of supported CSV/JSON records, accuracy gates and stale/duplicate observation prevention.
+- Distance, grid bearing, simple polygon area and grid stakeout offsets. XYZ requires known and matching height references. Receiver antenna correction assumes uncorrected antenna elevation; set to 0 if the receiver already reports ground elevation. Never mix vertical datums.
+- Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
+- Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
+
+## Not implemented / not verified
+BLE, USB OTG, background/foreground-service recording, GIS basemap, DXF, local CRS/geoid models, receiver-specific commands, production signing. The Android Java bridge and real Bluetooth/NTRIP transport are uncompiled and untested. Android stops GPS, receiver and correction recording on leaving the foreground, including opening a system file picker. Reconnect afterward. Export backups regularly; uninstalling or clearing app data removes local points.
+
+## Tests
+`node tests/survey.test.js` passed in preparation environment: UTM constraints, NMEA checksums and fix types, GST, distance/bearing, area, CSV parser. Six UTM test positions were independently compared to pyproj with errors below 0.001 m for the mathematical transform only (this says nothing about GNSS accuracy). `python tests/browser_smoke.py` requires Playwright and Chromium; browser navigation was blocked by the environment, so the smoke test could not run. Run browser/UI tests in an unrestricted test environment. Real acceptance test: known control points, correct datum and elevation, fixed/float transitions, stale fixes, accuracy gate, disconnect, correction transport, export/restore, and independent repeat observations.

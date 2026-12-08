@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {zoneFor,utm,nmea,measure,polygon,parseCSV}=require('../app/src/main/assets/survey.js');
+const near=(actual,expected,tolerance=.02)=>assert.ok(Math.abs(actual-expected)<tolerance,actual+' != '+expected);
+const checksum=s=>'$'+s+'*'+[...s].reduce((a,c)=>a^c.charCodeAt(0),0).toString(16).padStart(2,'0').toUpperCase();
+assert.equal(zoneFor(32.6,73.5),43);assert.equal(zoneFor(60,5),32);assert.equal(zoneFor(78,20),33);assert.equal(zoneFor(0,180),60);
+let p=utm(0,75,43,'N');near(p.e,500000);near(p.n,0);
+assert.throws(()=>utm(-10,75,43,'N'));assert.throws(()=>utm(85,75,43,'N'));assert.throws(()=>utm(32,73,31,'N'));
+p=nmea(checksum('GNGGA,123519,3236.000,N,07330.000,E,4,18,0.7,215.5,M,30.0,M,1.0,0001'));assert.equal(p.quality,4);near(p.lat,32.6);near(p.lon,73.5);near(p.alt,215.5);assert.equal(p.acc,null);assert.equal(p.sats,18);
+assert.equal(nmea('$GNGGA,123519,3236.000,N,07330.000,E,4,18,0.7,215.5,M,30.0,M,1.0,0001*00'),null);
+assert.equal(nmea(checksum('GNGGA,123519,,,,,0,00,99.9,,,,,,')).quality,0);
+p=nmea(checksum('GNGST,123519,1,1,1,1,0.03,0.04,0.08'));near(p.acc,.05,1e-8);
+let m=measure({e:0,n:0},{e:3,n:4});near(m.distance,5);near(m.bearing,36.8698976);assert.equal(measure({e:0,n:0},{e:0,n:0}).bearing,null);
+near(polygon([{e:500000,n:3000000},{e:500010,n:3000000},{e:500010,n:3000010},{e:500000,n:3000010}]),100);assert.throws(()=>polygon([]));
+assert.deepEqual(parseCSV('id,code\r\nP1,"edge, left"\r\nP2,"a""b"'),[['id','code'],['P1','edge, left'],['P2','a"b']]);assert.throws(()=>parseCSV('"broken'));
+console.log('Survey calculation, quality and CSV tests passed.');
