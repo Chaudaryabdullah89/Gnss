@@ -1,8 +1,6 @@
 name: Build SurveyX Android APK
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
 permissions:
   contents: read
 jobs:

@@ -1,0 +1,2 @@
+# Phase 4: phone GNSS
+No Room or cloud database. Future project persistence will use app-private local files. Native GPS provider, precise permission, foreground-only location, satellite status, automatic WGS84 UTM, stale and mock rejection, nullable accuracy and ellipsoidal height. No RTK, raw logging, DOP or external hardware claims. Manual-only V3 workflow; compile and tests deferred by user request. V2 main unchanged. Device validation required.

@@ -1,0 +1,4 @@
+# Phase 2: field UI
+Alpha 2 includes native Material 3 screen shell, bottom bar and wide-screen rail, responsive panels, shared status/metric components, animated navigation, searchable workspace catalog (23 entries), first-run guide, persistent display preferences and accessible text status indicators. All surveying and project operation controls remain disabled until their implementation phases; empty plots are explicitly labeled and not live maps. No location or Bluetooth permission is requested.
+Test gates: compile debug APK and instrumentation APK, run unit tests, then install on Android 10+ and inspect onboarding, theme changes after restart, navigation, large font sizes, landscape, sunlight contrast and disabled controls. Instrumentation tests require emulator or physical device; building their APK is not equivalent to running them.
+Alpha 2 uses the same V3 package as Alpha 1; debug signing keys may differ across runners. V2 is unchanged.
