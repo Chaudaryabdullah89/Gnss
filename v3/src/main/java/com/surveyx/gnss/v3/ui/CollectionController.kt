@@ -25,14 +25,27 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
         mutex.withLock {
             require(mutable.value.ready){"Local file is unavailable"}
             val next=block(mutable.value.survey)
-            withContext(NonCancellable+Dispatchers.IO){files.write(next)}
-            mutable.value=mutable.value.copy(survey=next)
+            withContext(NonCancellable){
+                withContext(Dispatchers.IO){files.write(next)}
+                mutable.value=mutable.value.copy(survey=next)
+            }
         }
     }
     private fun task(action:suspend ()->Unit) {scope.launch {
         try {action()} catch(e:Exception){if(e is CancellationException)throw e;message(e.message?:"Local operation failed")}
     }}
     private fun replace(s:LocalSurvey,p:LocalProject)=s.copy(projects=s.projects.map{if(it.key==p.key)p else it})
+    fun importProject(p:LocalProject)=task {
+        require(job?.isCompleted!=false){"Stop collection first"}
+        Interchange.validate(LocalSurvey(listOf(p),p.key))
+        change{it.copy(projects=it.projects+p,activeKey=p.key)}
+        message("Imported "+p.points.size+" points into a new project")
+    }
+    fun restoreBackup(backup:LocalSurvey)=task {
+        require(job?.isCompleted!=false){"Stop collection first"}
+        change{Interchange.mergeCopies(it,backup)}
+        message("Restored "+backup.projects.size+" project copies; existing projects retained")
+    }
     fun create(name:String,description:String)=task {
         require(job?.isCompleted!=false){"Stop collection first"}
         require(name.isNotBlank() && name.length<=100){"Enter a project name (1–100 characters)"}

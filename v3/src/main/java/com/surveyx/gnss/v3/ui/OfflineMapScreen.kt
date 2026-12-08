@@ -163,7 +163,7 @@ import kotlin.math.*
             Text(p.name,style=MaterialTheme.typography.titleLarge)
             Text(String.format(Locale.ROOT,"E %.3f m / N %.3f m",p.e,p.n))
             Text("Height "+(p.height?.let{String.format(Locale.ROOT,"%.3f m",it)}?:"—")+" • "+p.crs)
-            Text("Reported H. accuracy "+String.format(Locale.ROOT,"%.2f m",p.accuracy))
+            Text("Reported H. accuracy "+(p.accuracy?.let{String.format(Locale.ROOT,"%.2f m",it)}?:"Unknown"))
             Button(onClick={boundaryKeys=ArrayList(boundaryKeys+p.key)},enabled=p.key !in boundaryKeys && !closed,modifier=Modifier.fillMaxWidth()){Text("Add to boundary")}
         }
     }

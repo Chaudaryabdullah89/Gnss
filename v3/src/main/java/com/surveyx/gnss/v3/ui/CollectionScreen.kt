@@ -113,7 +113,7 @@ import java.util.Locale
             Text(p.name+"  "+p.code,style=MaterialTheme.typography.titleMedium)
             Text(String.format(Locale.ROOT,"E %.3f   N %.3f",p.e,p.n))
             Text("H "+(p.height?.let{String.format(Locale.ROOT,"%.3f m",it)}?:"—")+" • "+p.crs)
-            Text("Accuracy "+String.format(Locale.ROOT,"%.2f m",p.accuracy)+" • "+p.samples+" observations")
+            Text("Accuracy "+(p.accuracy?.let{String.format(Locale.ROOT,"%.2f m",it)}?:"Unknown")+" • "+p.samples+" observations")
             Text(p.source+" • "+p.fix+" • "+p.accuracyKind)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 if(trash)OutlinedButton(onClick={controller.delete(p.key,false)},enabled=local.mode==null){Text("Restore")}

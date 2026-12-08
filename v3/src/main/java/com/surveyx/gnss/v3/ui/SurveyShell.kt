@@ -54,7 +54,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 8",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 9",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -85,7 +85,10 @@ import com.surveyx.gnss.v3.core.*
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
                                 if(workspace!=null) {
-                                    if(workspace==Workspace.CAD) {
+                                    if(collection!=null && workspace in listOf(Workspace.DATA,Workspace.REPORTS)) {
+                                        DataScreen(workspace,local,collection)
+                                        OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
+                                    } else if(workspace==Workspace.CAD) {
                                         CadScreen()
                                         OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
                                     } else if(workspace in listOf(Workspace.ROAD,Workspace.EARTHWORKS,Workspace.CONTOURS)) {

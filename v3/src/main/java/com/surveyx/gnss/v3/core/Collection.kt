@@ -1,7 +1,7 @@
 package com.surveyx.gnss.v3.core
 import kotlin.math.hypot
 
-data class SurveyPoint(val key:String,val name:String,val code:String,val e:Double,val n:Double,val height:Double?,val accuracy:Double,val crs:String,val time:Long,val samples:Int,val deleted:Boolean=false,val source:String="Phone",val fix:String="PHONE",val accuracyKind:String="Android estimated horizontal accuracy")
+data class SurveyPoint(val key:String,val name:String,val code:String,val e:Double,val n:Double,val height:Double?,val accuracy:Double?,val crs:String,val time:Long,val samples:Int,val deleted:Boolean=false,val source:String="Phone",val fix:String="PHONE",val accuracyKind:String="Android estimated horizontal accuracy")
 data class LocalProject(val key:String,val name:String,val description:String="",val crs:String?=null,val points:List<SurveyPoint> = emptyList())
 data class LocalSurvey(val projects:List<LocalProject> = emptyList(),val activeKey:String?=null) {
     val active get()=projects.firstOrNull{it.key==activeKey}

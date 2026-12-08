@@ -211,10 +211,11 @@ private fun number(s:String,label:String):Double=s.trim().toDoubleOrNull()?.take
         if(limit!=null){
             points.groupBy{it.source+" / "+it.accuracyKind}.forEach{(kind,group)->
                 Text(kind,style=MaterialTheme.typography.titleMedium)
-                Text("Within limit: "+group.count{it.accuracy.isFinite()&&it.accuracy>=0&&it.accuracy<=limit}+" / "+group.size)
+                Text("Within limit: "+group.count{it.accuracy?.let{a->a.isFinite()&&a>=0&&a<=limit}==true}+" / "+group.size)
             }
-            Text("Points above limit: "+points.count{!it.accuracy.isFinite()||it.accuracy<0||it.accuracy>limit})
-            points.filter{!it.accuracy.isFinite()||it.accuracy<0||it.accuracy>limit}.take(20).forEach{Text(it.name+" • "+fmt(it.accuracy)+" m")}
+            Text("Unknown accuracy: "+points.count{it.accuracy==null})
+            Text("Points above limit: "+points.count{it.accuracy?.let{a->!a.isFinite()||a<0||a>limit}==true})
+            points.filter{it.accuracy?.let{a->!a.isFinite()||a<0||a>limit}==true}.take(20).forEach{Text(it.name+" • "+fmt(it.accuracy)+" m")}
         }else Text("Enter a positive finite limit",color=MaterialTheme.colorScheme.error)
     }
 }
