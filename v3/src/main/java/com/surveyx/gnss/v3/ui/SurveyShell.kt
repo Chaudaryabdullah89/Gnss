@@ -53,28 +53,28 @@ import com.surveyx.gnss.v3.core.*
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                             BrandMark()
                             Column {
-                                Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • QA",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("SurveyX GNSS",style=MaterialTheme.typography.titleMedium,color=androidx.compose.ui.graphics.Color.White,maxLines=1)
+                                Text("Pro 3.0 · by SurveyX Digital",style=MaterialTheme.typography.labelMedium,color=OnNavy,maxLines=1)
                             }
                         }
                     },
-                    navigationIcon={if(detail!=null) TextButton(onClick={detail=null}) {Text("Back")}},
-                    actions={TextButton(onClick={settings=true}) {Text("Settings")}},
-                    colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface)
+                    navigationIcon={if(detail!=null) TextButton(onClick={detail=null},colors=ButtonDefaults.textButtonColors(contentColor=Gold)) {Text("‹ Back")}},
+                    actions={TextButton(onClick={settings=true},colors=ButtonDefaults.textButtonColors(contentColor=Gold)) {Text("Settings")}},
+                    colors=TopAppBarDefaults.topAppBarColors(containerColor=Navy,titleContentColor=androidx.compose.ui.graphics.Color.White,navigationIconContentColor=Gold,actionIconContentColor=Gold)
                 )
-                if(local.mode!=null) Surface(color=MaterialTheme.colorScheme.primaryContainer) { Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) { Text("Recording • "+local.progress,Modifier.weight(1f)); TextButton(onClick={collection?.stop()}){Text("Stop")} } }
+                if(local.mode!=null) Surface(color=Gold,contentColor=androidx.compose.ui.graphics.Color(0xFF171802)) { Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) { Text("Recording • "+local.progress,Modifier.weight(1f)); TextButton(onClick={collection?.stop()}){Text("Stop")} } }
                 }
             },
-            bottomBar={if(!wide) NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
+            bottomBar={if(!wide) NavigationBar(containerColor=Navy,contentColor=OnNavy) {
                 Destination.entries.forEach { tab ->
-                    NavigationBarItem(selected=destination==tab,onClick={navigate(tab)},icon={NavGlyph(tab)},label={Text(tab.label,maxLines=1)},modifier=Modifier.testTag("tab-"+tab.name))
+                    NavigationBarItem(selected=destination==tab,onClick={navigate(tab)},icon={NavGlyph(tab)},label={Text(tab.label,maxLines=1)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=androidx.compose.ui.graphics.Color.White,indicatorColor=androidx.compose.ui.graphics.Color(0x29FFFFFF),unselectedIconColor=OnNavy,unselectedTextColor=OnNavy),modifier=Modifier.testTag("tab-"+tab.name))
                 }
             }}
         ) { inner ->
             Row(Modifier.fillMaxSize().padding(inner)) {
-                if(wide) NavigationRail(containerColor=MaterialTheme.colorScheme.surface) {
+                if(wide) NavigationRail(containerColor=Navy,contentColor=OnNavy) {
                     Destination.entries.forEach { tab ->
-                        NavigationRailItem(selected=destination==tab,onClick={navigate(tab)},icon={NavGlyph(tab)},label={Text(tab.label)},modifier=Modifier.testTag("tab-"+tab.name))
+                        NavigationRailItem(selected=destination==tab,onClick={navigate(tab)},icon={NavGlyph(tab)},label={Text(tab.label)},colors=NavigationRailItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=androidx.compose.ui.graphics.Color.White,indicatorColor=androidx.compose.ui.graphics.Color(0x29FFFFFF),unselectedIconColor=OnNavy,unselectedTextColor=OnNavy),modifier=Modifier.testTag("tab-"+tab.name))
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxHeight(),contentAlignment=Alignment.TopCenter) {
@@ -154,8 +154,8 @@ import com.surveyx.gnss.v3.core.*
     )
 }
 @Composable private fun BrandMark() {
-    val color=MaterialTheme.colorScheme.primary
-    Surface(shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.primaryContainer) {
+    val color=Gold
+    Surface(shape=RoundedCornerShape(12.dp),color=androidx.compose.ui.graphics.Color(0x14FFFFFF)) {
         Canvas(Modifier.size(44.dp).padding(9.dp)) {
             val r=size.minDimension*.34f
             drawCircle(color,r,style=Stroke(2.dp.toPx()))
