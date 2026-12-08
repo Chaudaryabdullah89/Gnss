@@ -39,7 +39,7 @@ import kotlin.math.*
     key(project.key) {
         ProjectPlot(project,position)
     }
-    OutlinedButton(onClick={open(Workspace.CAD)},modifier=Modifier.fillMaxWidth()){Text("CAD viewer · planned")}
+    OutlinedButton(onClick={open(Workspace.CAD)},modifier=Modifier.fillMaxWidth()){Text("Open CAD viewer")}
 }
 @Composable private fun ProjectPlot(project:LocalProject,position:PositionStatus) {
     val points=remember(project){SurveyMap.points(project)}

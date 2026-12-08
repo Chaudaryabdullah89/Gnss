@@ -30,6 +30,6 @@ data class PositionStatus(
     val correctionAge: Double? = null
 )
 object BuildStage {
-    const val label = "3.0 ALPHA 7"
+    const val label = "3.0 ALPHA 8"
     const val hardwareAvailable = false // Hardware validation remains pending
 }

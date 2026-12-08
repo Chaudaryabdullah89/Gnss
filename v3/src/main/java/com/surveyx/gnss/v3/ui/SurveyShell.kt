@@ -54,7 +54,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 7",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 8",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -85,7 +85,13 @@ import com.surveyx.gnss.v3.core.*
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
                                 if(workspace!=null) {
-                                    if(workspace in listOf(Workspace.DISTANCE,Workspace.AREA,Workspace.TRAVERSE,Workspace.INTERSECTION,Workspace.CALIBRATION,Workspace.STAKEOUT,Workspace.QA)) {
+                                    if(workspace==Workspace.CAD) {
+                                        CadScreen()
+                                        OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
+                                    } else if(workspace in listOf(Workspace.ROAD,Workspace.EARTHWORKS,Workspace.CONTOURS)) {
+                                        AdvancedCivilScreen(workspace,local)
+                                        OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
+                                    } else if(workspace in listOf(Workspace.DISTANCE,Workspace.AREA,Workspace.TRAVERSE,Workspace.INTERSECTION,Workspace.CALIBRATION,Workspace.STAKEOUT,Workspace.QA)) {
                                         EngineeringScreen(workspace,local,gnss,onStartGnss,onStopGnss)
                                         OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
                                     } else if(receiver!=null && workspace in listOf(Workspace.RECEIVER,Workspace.NTRIP,Workspace.DIAGNOSTICS)) {
