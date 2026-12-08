@@ -23,9 +23,13 @@ data class PositionStatus(
     val longitude: Double? = null,
     val verticalAccuracy: Double? = null,
     val crs: String? = null,
-    val timestampMillis: Long? = null
+    val timestampMillis: Long? = null,
+    val source: String = "Phone",
+    val accuracyKind: String = "Android estimated horizontal accuracy",
+    val hdop: Double? = null,
+    val correctionAge: Double? = null
 )
 object BuildStage {
-    const val label = "3.0 ALPHA 5"
+    const val label = "3.0 ALPHA 6"
     const val hardwareAvailable = false // External receiver engine is not implemented
 }

@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: FoundationViewModel = viewModel()
             val gnss by vm.gnssState.collectAsStateWithLifecycle()
+            val bluetoothPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if(granted) vm.receiver.paired() }
             val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
                 if(result[Manifest.permission.ACCESS_FINE_LOCATION]==true) vm.startGnss() else vm.stopGnss()
             }
@@ -46,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 onStartGnss={
                     if(ContextCompat.checkSelfPermission(this@MainActivity,Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) vm.startGnss()
                     else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
-                },onStopGnss=vm::stopGnss,collection=vm.collection) }
+                },onStopGnss=vm::stopGnss,collection=vm.collection,receiver=vm.receiver,onPrepareReceiver=vm::prepareReceiver,onPaired={ if(vm.receiver.permitted()) vm.receiver.paired() else bluetoothPermission.launch(Manifest.permission.BLUETOOTH_CONNECT) }) }
         }
     }
 }

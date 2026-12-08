@@ -34,20 +34,20 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
     }}
     private fun replace(s:LocalSurvey,p:LocalProject)=s.copy(projects=s.projects.map{if(it.key==p.key)p else it})
     fun create(name:String,description:String)=task {
-        require(job?.isActive!=true){"Stop collection first"}
+        require(job?.isCompleted!=false){"Stop collection first"}
         require(name.isNotBlank() && name.length<=100){"Enter a project name (1–100 characters)"}
         val p=LocalProject(UUID.randomUUID().toString(),name.trim(),description.trim().take(500))
         change{it.copy(projects=it.projects+p,activeKey=p.key)}
         message("Project created on device")
     }
-    fun select(key:String)=task {require(job?.isActive!=true){"Stop collection first"};change{s->require(s.projects.any{it.key==key});s.copy(activeKey=key)};message("Project selected")}
+    fun select(key:String)=task {require(job?.isCompleted!=false){"Stop collection first"};change{s->require(s.projects.any{it.key==key});s.copy(activeKey=key)};message("Project selected")}
     fun edit(key:String,name:String,code:String)=task {
-        require(job?.isActive!=true){"Stop collection first"}
+        require(job?.isCompleted!=false){"Stop collection first"}
         require(name.isNotBlank() && name.length<=80 && code.length<=120){"Invalid point name or code"}
         change{s->val p=requireNotNull(s.active);require(p.points.none{it.key!=key && it.name.equals(name.trim(),true)}){"Point ID already exists"};replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(name=name.trim(),code=code.trim()) else it}))}
         message("Point details updated")
     }
-    fun delete(key:String,deleted:Boolean)=task {require(job?.isActive!=true){"Stop collection first"};change{s->val p=requireNotNull(s.active);replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(deleted=deleted)else it}))};message(if(deleted)"Point moved to trash" else "Point restored")}
+    fun delete(key:String,deleted:Boolean)=task {require(job?.isCompleted!=false){"Stop collection first"};change{s->val p=requireNotNull(s.active);replace(s,p.copy(points=p.points.map{if(it.key==key)it.copy(deleted=deleted)else it}))};message(if(deleted)"Point moved to trash" else "Point restored")}
     private suspend fun save(p:PositionStatus,name:String,code:String,samples:Int,limit:Double,projectKey:String):SurveyPoint {
         var result:SurveyPoint?=null
         change{s->
@@ -58,7 +58,7 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
             val id=name.trim().ifBlank{CollectionRules.nextName(project,"P")}
             require(id.length<=80 && code.length<=120){"Point ID or code too long"}
             require(project.points.none{it.name.equals(id,true)}){"Point ID already exists"}
-            val point=SurveyPoint(UUID.randomUUID().toString(),id,code.trim(),p.easting!!,p.northing!!,p.elevation,p.horizontalAccuracy!!,p.crs!!,p.timestampMillis!!,samples)
+            val point=SurveyPoint(UUID.randomUUID().toString(),id,code.trim(),p.easting!!,p.northing!!,p.elevation,p.horizontalAccuracy!!,p.crs!!,p.timestampMillis!!,samples,source=p.source,fix=p.fix.name,accuracyKind=p.accuracyKind)
             result=point
             replace(s,project.copy(crs=project.crs?:p.crs,points=project.points+point))
         }
@@ -66,9 +66,9 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
         return requireNotNull(result)
     }
     private fun start(mode:String,work:suspend ()->Unit) {
-        if(job?.isActive==true){message("Stop the current collection first");return}
+        if(job?.isCompleted==false){message("Stop the current collection first");return}
         if(!mutable.value.ready || mutable.value.survey.active==null){message("Create or select a project first");return}
-        if(!gnss.value.running){message("Start phone GNSS first");return}
+        if(!gnss.value.running){message("Start a GNSS source first");return}
         mutable.value=mutable.value.copy(mode=mode,progress=0)
         job=scope.launch {
             try {work()} catch(e:Exception){if(e is CancellationException)throw e;message(e.message?:"Collection failed")}
@@ -78,6 +78,7 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
     fun record(name:String,code:String,limit:Double,count:Int) = start("manual") {
         require(count in 1..60){"Average 1–60 observations"}
         val project=mutable.value.survey.active!!
+        require(limit.isFinite() && limit>0){"Invalid accuracy threshold"}
         val values=mutableListOf<PositionStatus>()
         val deadline=android.os.SystemClock.elapsedRealtime()+count*3000L+15000
         var seen=lastCapture
@@ -85,7 +86,7 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
             require(gnss.value.running){"GNSS stopped"}
             require(android.os.SystemClock.elapsedRealtime()<deadline){"Timed out waiting for quality observations"}
             val p=gnss.value.position
-            if(p.timestampMillis!=seen && runCatching{CollectionRules.validate(p,project.crs?:values.firstOrNull()?.crs,limit,System.currentTimeMillis())}.isSuccess) {
+            if(p.timestampMillis!=seen && (values.isEmpty() || (p.fix==values.first().fix && p.source==values.first().source)) && runCatching{CollectionRules.validate(p,project.crs?:values.firstOrNull()?.crs,limit,System.currentTimeMillis())}.isSuccess) {
                 seen=p.timestampMillis;values.add(p);mutable.value=mutable.value.copy(progress=values.size)
             }
             if(values.size<count)delay(200)

@@ -20,7 +20,7 @@ import java.util.Locale
             Button(onClick=start,enabled=!state.running,modifier=Modifier.weight(1f)) {Text("Start GNSS")}
             OutlinedButton(onClick=stop,enabled=state.running,modifier=Modifier.weight(1f)) {Text("Stop")}
         }
-        Text("Phone GNSS only • no RTK claim",style=MaterialTheme.typography.labelMedium)
+        Text("Source: "+p.source+" • receiver fix must be verified",style=MaterialTheme.typography.labelMedium)
     }
     if(!sky) FieldPanel {
         Text(p.crs ?: "UTM unavailable")
@@ -32,6 +32,8 @@ import java.util.Locale
         Text("Latitude: "+(p.latitude?.let{String.format(Locale.ROOT,"%.7f",it)}?:"—"))
         Text("Longitude: "+(p.longitude?.let{String.format(Locale.ROOT,"%.7f",it)}?:"—"))
         Text("Satellites used: "+(p.satellites?.toString()?:"—"))
+        Text("HDOP: "+(p.hdop?.toString()?:"—")+" / Correction age (s): "+(p.correctionAge?.toString()?:"—"))
+        Text(p.accuracyKind)
         Text("UTM zone is automatic; do not mix zones in a survey. Height is not a benchmark reduced level.")
     } else FieldPanel {
         if(!state.satelliteStatusAvailable) EmptyPlot("No satellite observations",true)
@@ -56,6 +58,6 @@ import java.util.Locale
                 Text("${sat.constellation} ${sat.id} • ${String.format(Locale.ROOT,"%.1f",sat.cn0)} dB-Hz • "+if(sat.used) "Used" else "Not used")
             }
         }
-        Text("DOP and correction age unavailable from this phone interface.")
+        Text("Satellite skyplot requires phone GNSS; external receiver skyplot is not implemented.")
     }
 }

@@ -73,7 +73,7 @@ import java.util.Locale
             Text("Captured observations: "+local.progress)
             OutlinedButton(onClick=controller::stop,modifier=Modifier.fillMaxWidth()){Text("Stop collection")}
         }
-        Text("Phone GNSS only. Averaging does not establish survey-grade accuracy. Collection stops when the app leaves the foreground.")
+        Text("Phone or compatible receiver GNSS. Averaging does not establish survey-grade accuracy. Collection stops when the app leaves the foreground.")
     }
 }
 @Composable private fun NumberField(label:String,value:String,onChange:(String)->Unit,enabled:Boolean) {
@@ -114,6 +114,7 @@ import java.util.Locale
             Text(String.format(Locale.ROOT,"E %.3f   N %.3f",p.e,p.n))
             Text("H "+(p.height?.let{String.format(Locale.ROOT,"%.3f m",it)}?:"—")+" • "+p.crs)
             Text("Accuracy "+String.format(Locale.ROOT,"%.2f m",p.accuracy)+" • "+p.samples+" observations")
+            Text(p.source+" • "+p.fix+" • "+p.accuracyKind)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 if(trash)OutlinedButton(onClick={controller.delete(p.key,false)},enabled=local.mode==null){Text("Restore")}
                 else{

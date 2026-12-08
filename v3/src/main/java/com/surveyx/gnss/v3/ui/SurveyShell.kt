@@ -26,7 +26,8 @@ import com.surveyx.gnss.v3.core.*
     appearance: Appearance, position: PositionStatus, onAppearance: (Appearance) -> Unit,
     showIntro: Boolean = false, onFinishIntro: () -> Unit = {},
     error: String? = null, onClearError: () -> Unit = {},
-    gnss: PhoneGnssState = PhoneGnssState(), onStartGnss: () -> Unit = {}, onStopGnss: () -> Unit = {}, collection: CollectionController? = null
+    gnss: PhoneGnssState = PhoneGnssState(), onStartGnss: () -> Unit = {}, onStopGnss: () -> Unit = {}, collection: CollectionController? = null,
+    receiver: com.surveyx.gnss.v3.data.ExternalReceiver? = null, onPrepareReceiver:()->Unit = {}, onPaired:()->Unit = {}
 ) {
     val local = if(collection!=null) collection.state.collectAsState().value else CollectionUi()
     var destination by rememberSaveable { mutableStateOf(Destination.HOME) }
@@ -53,7 +54,7 @@ import com.surveyx.gnss.v3.core.*
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 5",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 6",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -84,7 +85,10 @@ import com.surveyx.gnss.v3.core.*
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
                                 if(workspace!=null) {
-                                    if(workspace==Workspace.BASEMAP) {
+                                    if(receiver!=null && workspace in listOf(Workspace.RECEIVER,Workspace.NTRIP,Workspace.DIAGNOSTICS)) {
+                                        ReceiverScreen(workspace,receiver,onPrepareReceiver,onPaired)
+                                        OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
+                                    } else if(workspace==Workspace.BASEMAP) {
                                         OfflineMapScreen(local,position,::open)
                                     } else if(collection!=null && workspace in listOf(Workspace.POINT,Workspace.CONTINUOUS,Workspace.NEW_PROJECT)) {
                                         CollectionScreen(workspace,local,gnss,collection,onStartGnss,onStopGnss)
@@ -132,7 +136,7 @@ import com.surveyx.gnss.v3.core.*
             Text("Map • Plot and inspect saved survey points offline.")
             Text("Survey • Access observation and receiver interfaces.")
             Text("Tools & Projects • Explore engineering workflows and project setup.")
-            Text("Phone GNSS can be started with precise location permission. Projects and point collection use local files. External receivers are not yet enabled.")
+            Text("Phone GNSS can be started with precise location permission. Projects and point collection use local files. Compatible Bluetooth Classic or TCP receivers can be connected.")
         }},
         confirmButton={Button(onClick={if(help) help=false else onFinishIntro()}) {Text(if(help) "Close" else "Explore app")}}
     )
@@ -209,7 +213,7 @@ import com.surveyx.gnss.v3.core.*
             }
         }
     }
-    Text("Phone GNSS is not survey-grade RTK. Confirm all field measurements.",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("Verify receiver-reported accuracy against known control points.",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
 @Composable private fun WorkspacePage(tab:Destination,title:String,subtitle:String,open:(Workspace)->Unit) {
     var query by rememberSaveable(tab.name) {mutableStateOf("")}
@@ -217,7 +221,7 @@ import com.surveyx.gnss.v3.core.*
     when(tab) {
         Destination.MAP -> {EmptyPlot("No map or survey data");PhaseNotice(6,"Real basemaps and survey layers are not connected yet.")}
         Destination.PROJECTS -> PhaseNotice(3,"Projects are stored in private local files. V2 projects remain separate.")
-        Destination.SURVEY -> PhaseNotice(4,"Phone GNSS and point collection are available; external receivers are planned.")
+        Destination.SURVEY -> PhaseNotice(4,"Phone GNSS and compatible external receivers are supported.")
         Destination.TOOLS -> PhaseNotice(8,"Engineering calculations are not enabled until their validation phase.")
         else -> Unit
     }

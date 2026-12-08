@@ -17,7 +17,7 @@ class LocalSurveyFiles(context:Context) {
             LocalProject(p.getString("key"),p.getString("name"),p.getString("description"),p.nullString("crs"),
                 p.getJSONArray("points").objects().map { x ->
                     SurveyPoint(x.getString("key"),x.getString("name"),x.getString("code"),x.getDouble("e"),x.getDouble("n"),
-                        if(x.isNull("height")) null else x.getDouble("height"),x.getDouble("accuracy"),x.getString("crs"),x.getLong("time"),x.getInt("samples"),x.getBoolean("deleted"))
+                        if(x.isNull("height")) null else x.getDouble("height"),x.getDouble("accuracy"),x.getString("crs"),x.getLong("time"),x.getInt("samples"),x.getBoolean("deleted"),x.optString("source","Phone"),x.optString("fix","PHONE"),x.optString("accuracyKind","Android estimated horizontal accuracy"))
                 })
         }
         return LocalSurvey(projects,root.nullString("active"))
@@ -26,7 +26,7 @@ class LocalSurveyFiles(context:Context) {
         val projects=JSONArray()
         value.projects.forEach { p ->
             val points=JSONArray()
-            p.points.forEach { x -> points.put(JSONObject().put("key",x.key).put("name",x.name).put("code",x.code).put("e",x.e).put("n",x.n).put("height",x.height?:JSONObject.NULL).put("accuracy",x.accuracy).put("crs",x.crs).put("time",x.time).put("samples",x.samples).put("deleted",x.deleted)) }
+            p.points.forEach { x -> points.put(JSONObject().put("key",x.key).put("name",x.name).put("code",x.code).put("e",x.e).put("n",x.n).put("height",x.height?:JSONObject.NULL).put("accuracy",x.accuracy).put("crs",x.crs).put("time",x.time).put("samples",x.samples).put("deleted",x.deleted).put("source",x.source).put("fix",x.fix).put("accuracyKind",x.accuracyKind)) }
             projects.put(JSONObject().put("key",p.key).put("name",p.name).put("description",p.description).put("crs",p.crs?:JSONObject.NULL).put("points",points))
         }
         val bytes=JSONObject().put("version",1).put("active",value.activeKey?:JSONObject.NULL).put("projects",projects).toString().toByteArray(Charsets.UTF_8)

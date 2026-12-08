@@ -18,11 +18,15 @@ class FoundationViewModel(app: Application) : AndroidViewModel(app) {
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
     private val gnss = com.surveyx.gnss.v3.data.PhoneGnss(app)
-    val gnssState = gnss.state
+    val receiver = com.surveyx.gnss.v3.data.ExternalReceiver(app,viewModelScope)
+    val gnssState = kotlinx.coroutines.flow.combine(gnss.state,receiver.state) { phone, external ->
+        if(external.connected || external.connecting) com.surveyx.gnss.v3.core.PhoneGnssState(running=external.connected,message=external.message,position=external.position) else phone
+    }.stateIn(viewModelScope,SharingStarted.Eagerly,com.surveyx.gnss.v3.core.PhoneGnssState())
     val collection = CollectionController(app,viewModelScope,gnssState)
-    fun startGnss() { gnss.start() }
+    fun startGnss() { collection.stop(); receiver.disconnect(); gnss.start() }
+    fun prepareReceiver() { collection.stop(); gnss.stop(); receiver.disconnect() }
     fun stopGnss() { collection.stop(); gnss.stop() }
-    override fun onCleared() { collection.stop(); gnss.stop(); super.onCleared() }
+    override fun onCleared() { collection.stop(); gnss.stop(); receiver.disconnect(); super.onCleared() }
     fun setAppearance(value: Appearance) { viewModelScope.launch { try { preferences.setAppearance(value) } catch(e: IOException) { _error.value="Unable to save appearance. Try again." } } }
     fun finishIntro() { viewModelScope.launch { try { preferences.finishIntro() } catch(e: IOException) { _error.value="Unable to save introduction preference. Try again." } } }
     fun clearError() { _error.value=null }

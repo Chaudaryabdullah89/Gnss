@@ -1,7 +1,7 @@
 package com.surveyx.gnss.v3.core
 import kotlin.math.hypot
 
-data class SurveyPoint(val key:String,val name:String,val code:String,val e:Double,val n:Double,val height:Double?,val accuracy:Double,val crs:String,val time:Long,val samples:Int,val deleted:Boolean=false)
+data class SurveyPoint(val key:String,val name:String,val code:String,val e:Double,val n:Double,val height:Double?,val accuracy:Double,val crs:String,val time:Long,val samples:Int,val deleted:Boolean=false,val source:String="Phone",val fix:String="PHONE",val accuracyKind:String="Android estimated horizontal accuracy")
 data class LocalProject(val key:String,val name:String,val description:String="",val crs:String?=null,val points:List<SurveyPoint> = emptyList())
 data class LocalSurvey(val projects:List<LocalProject> = emptyList(),val activeKey:String?=null) {
     val active get()=projects.firstOrNull{it.key==activeKey}
@@ -9,7 +9,7 @@ data class LocalSurvey(val projects:List<LocalProject> = emptyList(),val activeK
 object CollectionRules {
     fun validate(p:PositionStatus,crs:String?,limit:Double,now:Long) {
         require(limit.isFinite() && limit>0){"Accuracy limit must be positive"}
-        require(p.fix==FixState.PHONE){"A fresh phone GNSS position is required"}
+        require(p.fix in listOf(FixState.PHONE,FixState.SINGLE,FixState.DGNSS,FixState.FLOAT,FixState.FIXED)){"A fresh GNSS position is required"}
         require(p.timestampMillis?.let{now-it in 0..10000}==true){"Position is stale"}
         require(p.easting?.isFinite()==true && p.northing?.isFinite()==true && p.crs!=null){"UTM coordinates unavailable"}
         require(crs==null || p.crs==crs){"Coordinate zone differs from project; create another project"}
@@ -18,7 +18,7 @@ object CollectionRules {
     fun average(values:List<PositionStatus>):PositionStatus {
         require(values.isNotEmpty())
         val first=values.first()
-        require(first.crs!=null && values.all{it.crs==first.crs && it.fix==first.fix})
+        require(first.crs!=null && values.all{it.crs==first.crs && it.fix==first.fix && it.source==first.source && it.accuracyKind==first.accuracyKind})
         require(values.all{it.timestampMillis!=null && it.easting?.isFinite()==true && it.northing?.isFinite()==true && it.horizontalAccuracy?.let{a->a.isFinite() && a>=0}==true})
         require(values.map{it.timestampMillis}.distinct().size==values.size){"Duplicate observations"}
         val height=if(values.all{it.elevation?.isFinite()==true}) values.map{it.elevation!!}.average() else null
