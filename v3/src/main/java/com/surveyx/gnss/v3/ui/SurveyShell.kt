@@ -26,8 +26,9 @@ import com.surveyx.gnss.v3.core.*
     appearance: Appearance, position: PositionStatus, onAppearance: (Appearance) -> Unit,
     showIntro: Boolean = false, onFinishIntro: () -> Unit = {},
     error: String? = null, onClearError: () -> Unit = {},
-    gnss: PhoneGnssState = PhoneGnssState(), onStartGnss: () -> Unit = {}, onStopGnss: () -> Unit = {}
+    gnss: PhoneGnssState = PhoneGnssState(), onStartGnss: () -> Unit = {}, onStopGnss: () -> Unit = {}, collection: CollectionController? = null
 ) {
+    val local = if(collection!=null) collection.state.collectAsState().value else CollectionUi()
     var destination by rememberSaveable { mutableStateOf(Destination.HOME) }
     var detail by rememberSaveable { mutableStateOf<Workspace?>(null) }
     var settings by rememberSaveable { mutableStateOf(false) }
@@ -45,13 +46,14 @@ import com.surveyx.gnss.v3.core.*
             containerColor=MaterialTheme.colorScheme.background,
             snackbarHost={SnackbarHost(snackbar)},
             topBar={
+                Column {
                 TopAppBar(
                     title={
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                             BrandMark()
                             Column {
                                 Text("SURVEYX",style=MaterialTheme.typography.titleLarge,maxLines=1)
-                                Text("GNSS PRO • ALPHA 3",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
+                                Text("GNSS PRO • ALPHA 4",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1)
                             }
                         }
                     },
@@ -59,6 +61,8 @@ import com.surveyx.gnss.v3.core.*
                     actions={TextButton(onClick={settings=true}) {Text("Settings")}},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface)
                 )
+                if(local.mode!=null) Surface(color=MaterialTheme.colorScheme.primaryContainer) { Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) { Text("Recording • "+local.progress,Modifier.weight(1f)); TextButton(onClick={collection?.stop()}){Text("Stop")} } }
+                }
             },
             bottomBar={if(!wide) NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
                 Destination.entries.forEach { tab ->
@@ -79,13 +83,21 @@ import com.surveyx.gnss.v3.core.*
                             Column(Modifier.widthIn(max=760.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                                 val workspace=Workspace.entries.firstOrNull{it.name==page}
-                                if(workspace!=null) WorkspaceDetail(workspace,position,gnss,onStartGnss,onStopGnss){detail=null}
+                                if(workspace!=null) {
+                                    if(collection!=null && workspace in listOf(Workspace.POINT,Workspace.CONTINUOUS,Workspace.NEW_PROJECT)) {
+                                        CollectionScreen(workspace,local,gnss,collection,onStartGnss,onStopGnss)
+                                        OutlinedButton(onClick={detail=null},modifier=Modifier.fillMaxWidth()){Text("Back to workspace")}
+                                    } else WorkspaceDetail(workspace,position,gnss,onStartGnss,onStopGnss){detail=null}
+                                }
                                 else when(Destination.valueOf(page)) {
-                                    Destination.HOME -> PremiumDashboard(position,gnss,::navigate,::open)
+                                    Destination.HOME -> PremiumDashboard(position,gnss,local,::navigate,::open)
                                     Destination.MAP -> WorkspacePage(Destination.MAP,"Survey map","Spatial workspace",::open)
                                     Destination.SURVEY -> WorkspacePage(Destination.SURVEY,"Field survey","Observation workspace",::open)
                                     Destination.TOOLS -> WorkspacePage(Destination.TOOLS,"Engineering tools","COGO workspace",::open)
-                                    Destination.PROJECTS -> WorkspacePage(Destination.PROJECTS,"Projects","Project workspace",::open)
+                                    Destination.PROJECTS -> {
+                                        if(collection!=null) ProjectManager(local,collection){open(Workspace.NEW_PROJECT)}
+                                        WorkspacePage(Destination.PROJECTS,"Projects","Project workspace",::open)
+                                    }
                                 }
                             }
                         }
@@ -118,7 +130,7 @@ import com.surveyx.gnss.v3.core.*
             Text("Map • Review the future spatial tools.")
             Text("Survey • Access observation and receiver interfaces.")
             Text("Tools & Projects • Explore engineering workflows and project setup.")
-            Text("Phone GNSS can be started with precise location permission. External receivers, project storage and point recording are not yet enabled.")
+            Text("Phone GNSS can be started with precise location permission. Projects and point collection use local files. External receivers are not yet enabled.")
         }},
         confirmButton={Button(onClick={if(help) help=false else onFinishIntro()}) {Text(if(help) "Close" else "Explore app")}}
     )
@@ -156,11 +168,12 @@ import com.surveyx.gnss.v3.core.*
     }
 }
 
-@Composable private fun PremiumDashboard(position:PositionStatus,gnss:PhoneGnssState,navigate:(Destination)->Unit,open:(Workspace)->Unit) {
+@Composable private fun PremiumDashboard(position:PositionStatus,gnss:PhoneGnssState,local:CollectionUi,navigate:(Destination)->Unit,open:(Workspace)->Unit) {
     SectionTitle("Field dashboard","Your surveying workspace at a glance")
     FieldPanel {
         Text("ACTIVE PROJECT",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("No project selected",style=MaterialTheme.typography.titleLarge)
+        Text(local.survey.active?.name ?: "No project selected",style=MaterialTheme.typography.titleLarge)
+        Text((local.survey.active?.points?.count{!it.deleted} ?: 0).toString()+" saved points")
         OutlinedButton(onClick={navigate(Destination.PROJECTS)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {Text("Open projects")}
     }
     FieldPanel {
@@ -201,8 +214,8 @@ import com.surveyx.gnss.v3.core.*
     SectionTitle(title,subtitle)
     when(tab) {
         Destination.MAP -> {EmptyPlot("No map or survey data");PhaseNotice(6,"Real basemaps and survey layers are not connected yet.")}
-        Destination.PROJECTS -> PhaseNotice(3,"Project files will be stored locally on this device; V2 projects remain separate.")
-        Destination.SURVEY -> PhaseNotice(4,"Phone GNSS is available; external receiver and recording tools are planned.")
+        Destination.PROJECTS -> PhaseNotice(3,"Projects are stored in private local files. V2 projects remain separate.")
+        Destination.SURVEY -> PhaseNotice(4,"Phone GNSS and point collection are available; external receivers are planned.")
         Destination.TOOLS -> PhaseNotice(8,"Engineering calculations are not enabled until their validation phase.")
         else -> Unit
     }

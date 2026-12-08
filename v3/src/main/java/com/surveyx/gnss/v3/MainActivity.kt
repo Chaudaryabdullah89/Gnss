@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
                 onStartGnss={
                     if(ContextCompat.checkSelfPermission(this@MainActivity,Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) vm.startGnss()
                     else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
-                },onStopGnss=vm::stopGnss) }
+                },onStopGnss=vm::stopGnss,collection=vm.collection) }
         }
     }
 }

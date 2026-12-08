@@ -26,6 +26,6 @@ data class PositionStatus(
     val timestampMillis: Long? = null
 )
 object BuildStage {
-    const val label = "3.0 ALPHA 3"
+    const val label = "3.0 ALPHA 4"
     const val hardwareAvailable = false // External receiver engine is not implemented
 }
