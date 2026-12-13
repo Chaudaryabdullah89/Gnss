@@ -17,8 +17,17 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.3.0: codes, feature lines and CAD
+- Code list (Setup → Codes) with road codes by default: CL, EP-L/R, SH-L/R, drain, fence, building (lines) and TBM, ground shot, pole, tree (points). Add your own with an AutoCAD colour.
+- Line codes join their points into feature lines in record order ("CL#1", "EP-L#2"). Collect shows the open line with End line and Close shape; the points table edits a point's code and line.
+- Drawing export (DXF R12): a layer per code with its colour, 3D or 2D polylines, point, level and code labels with a chosen text height.
+- Text export with chosen columns (PNEZD, PENZD, ENZ… or your own), comma/space/tab, header, decimals, .txt or .csv.
+- DXF import (ASCII, up to 15 MB): points, lines, polylines, circles, arcs, text and blocks as a background with layer switches, and as stakeout targets (points, block insertions, text, circle centres, optionally line corners; "Nearest to me").
+- The plan zooms (buttons, wheel, pinch), pans by dragging, fits everything, centres on you, and has a scale bar and legend.
+- Pure code in `app/src/main/assets/cad.js`, copied into index.html between the `cad:start`/`cad:end` marks; `node tests/cad.test.js` checks both.
+
 ## Not implemented / not verified
-BLE, USB OTG, background/foreground-service recording, GIS basemap, DXF, local CRS/geoid models, receiver-specific commands, production signing. The Android Java bridge and real Bluetooth/NTRIP transport are uncompiled and untested. Android stops GPS, receiver and correction recording on leaving the foreground, including opening a system file picker. Reconnect afterward. Export backups regularly; uninstalling or clearing app data removes local points.
+BLE, USB OTG, background/foreground-service recording, GIS basemap, DWG and binary DXF, local CRS/geoid models, receiver-specific commands, production signing. The Android Java bridge and real Bluetooth/NTRIP transport are uncompiled and untested. Android stops GPS, receiver and correction recording on leaving the foreground, including opening a system file picker. Reconnect afterward. Export backups regularly; uninstalling or clearing app data removes local points.
 
 ## Tests
 `node tests/survey.test.js` passed in preparation environment: UTM constraints, NMEA checksums and fix types, GST, distance/bearing, area, CSV parser. Six UTM test positions were independently compared to pyproj with errors below 0.001 m for the mathematical transform only (this says nothing about GNSS accuracy). `python tests/browser_smoke.py` requires Playwright and Chromium; browser navigation was blocked by the environment, so the smoke test could not run. Run browser/UI tests in an unrestricted test environment. Real acceptance test: known control points, correct datum and elevation, fixed/float transitions, stale fixes, accuracy gate, disconnect, correction transport, export/restore, and independent repeat observations.
