@@ -1,0 +1,10 @@
+// Survey maths for SurveyX GNSS 3.0: projections, coordinate systems, geoid, calibration, roads,
+// sections, setting out and CAD/text files. Pure Kotlin on the JVM, no Android, so it is fast to test.
+plugins { id 'org.jetbrains.kotlin.jvm' }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+dependencies {
+    implementation libs.proj4j
+    implementation libs.proj4j.epsg
+    testImplementation libs.junit
+}
