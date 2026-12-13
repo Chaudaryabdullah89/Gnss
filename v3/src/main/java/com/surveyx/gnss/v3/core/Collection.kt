@@ -15,6 +15,20 @@ object CollectionRules {
         require(crs==null || p.crs==crs){"Coordinate zone differs from project; create another project"}
         require(p.horizontalAccuracy?.let{it.isFinite() && it>=0 && it<=limit}==true){"Horizontal accuracy exceeds limit or is unknown"}
     }
+    /**
+     * [p] on the project's grid. A position just over a UTM zone boundary is given in its own
+     * zone; when the project already has a zone, it is projected again into that one from its
+     * latitude and longitude, instead of being refused as "zone differs". Left as it is when that
+     * isn't possible (no project zone, no latitude and longitude, or too far from the zone).
+     */
+    fun inProjectZone(p:PositionStatus,crs:String?):PositionStatus {
+        if(crs==null || p.crs==null || p.crs==crs || !Interchange.validCrs(crs)) return p
+        val lat=p.latitude ?: return p
+        val lon=p.longitude ?: return p
+        val epsg=crs.substringAfter(':').toInt()
+        val u=runCatching{Utm.project(lat,lon,epsg%100,epsg/100==326)}.getOrNull() ?: return p
+        return p.copy(easting=u.easting,northing=u.northing,crs="EPSG:"+u.epsg)
+    }
     fun average(values:List<PositionStatus>):PositionStatus {
         require(values.isNotEmpty())
         val first=values.first()
