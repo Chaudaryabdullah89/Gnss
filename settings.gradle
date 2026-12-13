@@ -1,4 +1,9 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
 rootProject.name = 'SurveyXGNSSPro'
+// 2.x (web app in an Android window) and the 3.0 alpha that came before the rebuild
 include ':app', ':v3'
+// SurveyX GNSS 3.0: native rebuild (docs/GNSS-3-PLAN.md)
+include ':gnss3:core-model', ':gnss3:designsystem', ':gnss3:data',
+        ':gnss3:feature-home', ':gnss3:feature-survey', ':gnss3:feature-map', ':gnss3:feature-stake', ':gnss3:feature-settings',
+        ':gnss3:app'

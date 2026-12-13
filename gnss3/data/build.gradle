@@ -1,0 +1,12 @@
+plugins { id 'com.android.library'; id 'org.jetbrains.kotlin.android'; id 'com.google.devtools.ksp'; id 'com.google.dagger.hilt.android' }
+apply from: "$rootDir/gnss3/android-module.gradle"
+android { namespace 'com.surveyx.gnss3.data' }
+ksp { arg('room.schemaLocation', "$projectDir/schemas"); arg('room.generateKotlin', 'true') }
+dependencies {
+    api project(':gnss3:core-model')
+    api libs.room.runtime; implementation libs.room.ktx; ksp libs.room.compiler
+    api libs.datastore.preferences
+    api libs.coroutines.android
+    implementation libs.hilt.android; ksp libs.hilt.compiler
+    testImplementation libs.junit; testImplementation libs.robolectric; testImplementation libs.androidx.test.core; testImplementation libs.coroutines.test
+}

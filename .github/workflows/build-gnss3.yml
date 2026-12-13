@@ -1,0 +1,38 @@
+name: SurveyX GNSS 3.0 (native)
+on:
+  push:
+    branches: ['claude/gnss3-**', 'main']
+    paths: ['gnss3/**', 'gradle/**', 'build.gradle', 'settings.gradle', '.github/workflows/build-gnss3.yml']
+  pull_request:
+    paths: ['gnss3/**', 'gradle/**', 'build.gradle', 'settings.gradle']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Android SDK 35
+        shell: bash
+        run: |
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          "$sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Tests, screenshots and the preview APK
+        run: gradle --no-daemon :gnss3:core-model:test :gnss3:data:testDebugUnitTest :gnss3:app:recordRoborazziDebug :gnss3:app:assembleDebug
+      - name: Prepare APK
+        run: mkdir -p dist && cp gnss3/app/build/outputs/apk/debug/app-debug.apk dist/SurveyX_GNSS_3.0_preview.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: SurveyX-GNSS-3.0-preview-APK, path: dist/*.apk, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: SurveyX-GNSS-3.0-screenshots, path: gnss3/app/screenshots/, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: SurveyX-GNSS-3.0-test-results, path: '**/build/test-results/', if-no-files-found: ignore }

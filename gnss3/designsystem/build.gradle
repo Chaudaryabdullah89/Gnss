@@ -1,0 +1,9 @@
+plugins { id 'com.android.library'; id 'org.jetbrains.kotlin.android'; id 'org.jetbrains.kotlin.plugin.compose' }
+apply from: "$rootDir/gnss3/android-module.gradle"
+android { namespace 'com.surveyx.gnss3.designsystem'; buildFeatures { compose true } }
+dependencies {
+    api project(':gnss3:core-model')
+    api platform(libs.compose.bom)
+    api libs.compose.ui; api libs.compose.foundation; api libs.compose.material3; api libs.compose.ui.tooling.preview
+    debugImplementation libs.compose.ui.tooling
+}

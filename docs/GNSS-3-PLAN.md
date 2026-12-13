@@ -68,7 +68,7 @@ Hardware (Bluetooth, USB, RTK) cannot be tested in the cloud: each phase ends wi
 real phone and receiver.
 
 ## Progress
-- [ ] R0 Foundation
+- [x] R0 Foundation: modules, design system, Home + four tabs, guided first start, Room v1, settings, 27 tests and 15 screenshots, GitHub build (`gnss3/README.md`)
 - [ ] R1 Core maths
 - [ ] R2 GNSS engine
 - [ ] R3 Survey and Map
