@@ -17,6 +17,15 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.7.0: a new, simpler app
+- Five tabs: Survey, Map, Road, Stake, More (Receiver and Setup moved under More).
+- A slim status bar: project (tap to switch), fix and accuracy (tap for the receiver), easting/northing/level (tap for satellites, HDOP, lat/long), and the chainage line.
+- Survey: start GPS, big code buttons, the open line, and a Record button that stays in reach above the tabs.
+- Map: a plan that fills the screen (its drawing follows the box's shape), with Points, Export & import and CAD drawing as sub-screens.
+- Road and Stake: their parts as sub-screens (Alignment, Levels, Template, Long section, Sections, Checks; What to stake, Add targets, As-built) instead of one long page.
+- More: a menu of Receiver and RTK, Coordinate system, Site calibration, Codes, Project, Distance/bearing/area, Community, About.
+- New look: larger text and touch targets, high contrast for sunlight, dark mode; what was open comes back next time.
+
 ## 2.6.0: setting out and as-built
 - Stakeout card: target name, a north-up radar, and where to go: ahead/back and left/right along the road (when an alignment is set), forward/right along a line, or north/east; turns green "On the point ✓" within the position tolerance; design level with cut/fill.
 - What to stake: a target list (per project and coordinate system) with next/previous and nearest; a chainage and offset on the road (with its design level); a point along a line between two targets or survey points at a distance and offset; typed coordinates or a point from the drawing.
