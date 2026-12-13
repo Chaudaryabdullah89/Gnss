@@ -17,6 +17,15 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.5.0: cross sections, formation check and earthworks
+- Road template: carriageway width and crossfall each side (one-way crossfall for superelevation), shoulder width and crossfall, pavement depth to formation, cut and fill side slopes (1 : n).
+- Live design level at your offset (finished or formation) with cut/fill and a ✓ within the level tolerance; outside the formation it says so.
+- Formation level check: record check points against finished or formation level; OK / High / Low within ±tolerance (mm); CSV report.
+- Cross-section survey: section chainage with "go ahead/back" and offset, Record section point tags the point to the section, Next section; points near a multiple of the interval also count.
+- Each section: catch points of the side slopes on the ground (red when the slope runs past the surveyed ground), cut and fill areas to formation, drawing with cut and fill shaded.
+- Volumes by average end areas with running totals and net; exports: volumes CSV, sections CSV (ground, finished, formation), sections DXF (1:1, levels and offsets), and an earthworks report (HTML, printable as PDF) with the alignment, template, volumes, checks and every section drawn.
+- Pure code in `app/src/main/assets/xsec.js` (between `xsec:start`/`xsec:end` in index.html); `node tests/xsec.test.js` checks areas against hand-worked polygons and a numerical integration.
+
 ## 2.4.0: road alignment and long section
 - Road tab: horizontal alignment from an IP table (straights and circular curves, radius per IP) or from a DXF polyline (arcs from bulges kept); start chainage; warnings when curves overlap.
 - Vertical alignment: VIPs with parabolic curve lengths; design level and grade at any chainage.
