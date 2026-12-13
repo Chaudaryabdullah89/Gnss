@@ -17,6 +17,13 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.6.0: setting out and as-built
+- Stakeout card: target name, a north-up radar, and where to go: ahead/back and left/right along the road (when an alignment is set), forward/right along a line, or north/east; turns green "On the point ✓" within the position tolerance; design level with cut/fill.
+- What to stake: a target list (per project and coordinate system) with next/previous and nearest; a chainage and offset on the road (with its design level); a point along a line between two targets or survey points at a distance and offset; typed coordinates or a point from the drawing.
+- Targets from: typing, a design points file (Name, E, N, Z, code: comma, tab, semicolon or space), survey points, the drawing; a pier/column grid (rows along a bearing, columns to the right, PA1…); abutment or pier lines and culverts across the road at a chainage and skew (culvert ends, barrel corners, invert levels and grade).
+- As-built: record at a target, checked for position and level against tolerances (mm), optional move to the next target; as-built CSV, XYZ and an HTML report. As-built, section and formation-check points get their own codes (AB, XS, FL) so they never join a feature line.
+- Pure code in `app/src/main/assets/stake.js` (between `stake:start`/`stake:end`); `node tests/stake.test.js`.
+
 ## 2.5.0: cross sections, formation check and earthworks
 - Road template: carriageway width and crossfall each side (one-way crossfall for superelevation), shoulder width and crossfall, pavement depth to formation, cut and fill side slopes (1 : n).
 - Live design level at your offset (finished or formation) with cut/fill and a ✓ within the level tolerance; outside the formation it says so.
