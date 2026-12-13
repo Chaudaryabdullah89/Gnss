@@ -17,6 +17,14 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.4.0: road alignment and long section
+- Road tab: horizontal alignment from an IP table (straights and circular curves, radius per IP) or from a DXF polyline (arcs from bulges kept); start chainage; warnings when curves overlap.
+- Vertical alignment: VIPs with parabolic curve lengths; design level and grade at any chainage.
+- Live chainage, offset (+ right / − left), ground and design level and cut/fill, on the Road tab and under the coordinates on every screen.
+- Long section survey: interval, offset limit, next chainage with "go ahead/back, move left/right", Record moves on to the next chainage; chart of ground against design; table.
+- Exports: long section CSV and DXF (datum, vertical exaggeration, chainage and level text), setting-out list CSV (every interval plus TC/CT, bearing, design level), alignment DXF (chainage ticks, curve labels); CH and OFF columns in the text export.
+- Pure code in `app/src/main/assets/road.js` (copied into index.html between `road:start`/`road:end`; `python3 tools/sync-blocks.py` copies cad.js and road.js); `node tests/road.test.js`.
+
 ## 2.3.0: codes, feature lines and CAD
 - Code list (Setup → Codes) with road codes by default: CL, EP-L/R, SH-L/R, drain, fence, building (lines) and TBM, ground shot, pole, tree (points). Add your own with an AutoCAD colour.
 - Line codes join their points into feature lines in record order ("CL#1", "EP-L#2"). Collect shows the open line with End line and Close shape; the points table edits a point's code and line.
