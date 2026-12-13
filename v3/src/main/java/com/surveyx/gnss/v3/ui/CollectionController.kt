@@ -99,7 +99,7 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
         while(values.size<count){
             require(gnss.value.running){"GNSS stopped"}
             require(android.os.SystemClock.elapsedRealtime()<deadline){"Timed out waiting for quality observations"}
-            val p=gnss.value.position
+            val p=CollectionRules.inProjectZone(gnss.value.position,project.crs?:values.firstOrNull()?.crs)
             if(p.timestampMillis!=seen && (values.isEmpty() || (p.fix==values.first().fix && p.source==values.first().source)) && runCatching{CollectionRules.validate(p,project.crs?:values.firstOrNull()?.crs,limit,System.currentTimeMillis())}.isSuccess) {
                 seen=p.timestampMillis;values.add(p);mutable.value=mutable.value.copy(progress=values.size)
             }
@@ -117,7 +117,7 @@ class CollectionController(context:Context,private val scope:CoroutineScope,priv
         while(currentCoroutineContext().isActive){
             require(gnss.value.running){"GNSS stopped"}
             val project=mutable.value.survey.active!!
-            val p=gnss.value.position
+            val p=CollectionRules.inProjectZone(gnss.value.position,project.crs)
             val now=android.os.SystemClock.elapsedRealtime()
             if(p.timestampMillis!=lastCapture && runCatching{CollectionRules.validate(p,project.crs,limit,System.currentTimeMillis())}.isSuccess &&
                 (if(distanceMode) last?.let{CollectionRules.distance(it,p)>=minDistance}?:true else now>=next)) {
