@@ -17,6 +17,16 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.8.0: zone, coordinates, satellites and saving files
+- **Why Easting, Northing and Level could stay blank:** the app started in UTM zone 43N and refused to work out a position that is not inside the zone shown, with the reason only on the Survey tab. Anywhere else (for example zones 31, 32 or 33) the three boxes showed "—". Now the first position sets the zone (unless you chose one yourself), and the header always says what is missing or wrong.
+- **Zone button** at the top (for example `UTM 33N ▾`): quick 31N / 32N / 33N, any zone 1–60, N or S, and "Use the zone of my position". It turns amber when your position is not in the zone shown, and says which zone you are in. A zone you pick yourself is never changed by the app.
+- Freshness of a position is now measured from when it arrived, so a phone with a wrong clock no longer makes every fix look old.
+- **Satellites** (More › Satellites, and the `4/6 satellites` button at the top): sky plot, signal strength per satellite, counts per constellation (GPS, GLONASS, Galileo, BeiDou, QZSS, NavIC, SBAS), used in the fix. Phone: Android's GnssStatus (works before a fix). Receiver: NMEA GSV and GSA, with HDOP.
+- **Saving files:** exports save straight to Downloads › SurveyX on the phone, with no dialog and no permission (Android 10+, MediaStore). Choose "Choose where each time" for the system save dialog or "Share to another app" in Map › Export & import.
+- New exports: GeoJSON, KML (Google Earth) and LandXML 1.2 points; DXF and TXT are now in the main export list.
+- **Road survey** buttons on the Survey tab (Centreline, Left/Right edge, Left/Right shoulder) and a **Survey features** list (More) that links the 18 survey tasks to their screens.
+- Pure code in `app/src/main/assets/sat.js` and `geo.js` (marked blocks copied into index.html by `python3 tools/sync-blocks.py`); `node tests/satgeo.test.js`.
+
 ## 2.7.0: a new, simpler app
 - Five tabs: Survey, Map, Road, Stake, More (Receiver and Setup moved under More).
 - A slim status bar: project (tap to switch), fix and accuracy (tap for the receiver), easting/northing/level (tap for satellites, HDOP, lat/long), and the chainage line.
