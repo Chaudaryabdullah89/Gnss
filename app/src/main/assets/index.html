@@ -106,7 +106,20 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 .hchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:5px 12px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:13.5px;font-weight:700;max-width:100%}
 .hchip small{font-weight:600;color:#b7ced7;font-size:11.5px}.hchip .ic{width:18px;height:18px;color:var(--gold)}.hchip.warn{background:var(--warnbg);color:#92400e}.hchip.warn .ic,.hchip.warn small{color:#92400e}
 #whyNo{margin:6px 0 0;font-size:12.5px;color:#ffe2ad;line-height:1.35}
-.skiprow{display:none}body.firstrun .skiprow{display:flex;justify-content:center;margin:14px 0 24px}body.firstrun [data-viewpane="account"]{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#eef1f4);padding:20px 16px;display:block;align-content:start}body.firstrun [data-viewpane="account"]>*{margin-bottom:14px}body.firstrun .skiprow button{min-height:44px;padding:8px 22px}body.firstrun [data-viewpane="account"] .back{display:none}body.firstrun{overflow:hidden}.pwrow{display:flex;gap:8px}.pwrow input{flex:1}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;min-height:0;box-shadow:none}.codein{font:700 24px ui-monospace,monospace;letter-spacing:.2em;text-align:center}.acctcode{font:700 30px/1.2 ui-monospace,monospace;letter-spacing:.12em;text-align:center;margin:8px 0}.cloudsay{font-weight:600}.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
+ .auth{max-width:420px;margin:0 auto;padding:4px 2px 8px}.authtop{display:none;justify-content:flex-end}.authskip{background:none;border:0;box-shadow:none;min-height:40px;padding:6px 4px;color:var(--muted);font-weight:650;font-size:15px}
+ svg.authlogo,svg.gicon{background:none;border:0;border-radius:0;flex:none}.fieldhint[hidden]{display:none}.authbrand{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 22px;font-weight:750;font-size:15px;color:var(--muted);letter-spacing:.01em}svg.authlogo{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(7,23,45,.18)}
+ .authh{font-size:24px;line-height:1.25;font-weight:800;text-align:center;margin:0 0 6px;color:var(--ink)}.authsub{text-align:center;color:var(--muted);margin:0 0 20px;font-size:15px}
+ .authalt,.authsec{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:15.5px;color:var(--ink);box-shadow:none}svg.gicon{width:20px;height:20px}
+ .author{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:13px}.author:before,.author:after{content:"";flex:1;height:1px;background:var(--line)}
+ .field{margin:0 0 14px}.field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin:0 0 6px}.field input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;color:var(--ink)}.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,224,.15)}
+ .fieldhead{display:flex;justify-content:space-between;align-items:baseline}.fieldhint{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+ .pwbox{position:relative}.pwbox input{padding-right:64px}.pwshow{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:4px 10px;background:none;border:0;box-shadow:none;color:var(--blue);font-weight:700;font-size:14px}
+ .authgo{width:100%;min-height:52px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:750;font-size:16px;margin-top:6px}.authgo:disabled{opacity:.6}@media (prefers-color-scheme:dark){.authgo{background:var(--gold);color:#0b2a35}body .auth .authlink,body .auth .pwshow{color:#7fb2ff}}
+ .authlink{background:none;border:0;padding:0;min-height:0;box-shadow:none;color:var(--blue);font:inherit;font-weight:650}
+ .authswitch{text-align:center;color:var(--muted);margin:18px 0 0;font-size:15px}.authmsg{text-align:center;font-size:14px;color:var(--bad);margin:12px 0 0;min-height:1px}.authmsg.ok{color:var(--good)}
+ .authlegal{text-align:center;color:var(--muted);font-size:12.5px;margin:22px 0 0}.authlegal .authlink{font-weight:600}
+ body.firstrun [data-viewpane="account"]{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);padding:12px 20px 28px;display:block}body.firstrun [data-viewpane="account"] .vhead{display:none}body.firstrun [data-viewpane="account"] .card{background:none;border:0;box-shadow:none;padding:0}body.firstrun .authtop{display:flex}body.firstrun{overflow:hidden}
+ .pwrow{display:flex;gap:8px}.pwrow input{flex:1}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;min-height:0;box-shadow:none}.field input.codein{font:700 24px ui-monospace,monospace;letter-spacing:.3em;text-align:center}.acctcode{font:700 30px/1.2 ui-monospace,monospace;letter-spacing:.12em;text-align:center;margin:8px 0}.cloudsay{font-weight:600}.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
 .sheet{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
 .sheetbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .sheetbox h3{margin:0}
@@ -252,21 +265,31 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 </div></div>
  <div class="view" data-viewpane="community" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Surveyor community</h2></div><div class="card"><p class="say">Questions about GNSS, RTK, NTRIP or coordinate systems? Ask surveyors who work with them every day.</p><div class="actions"><button class="dark" id="community">Open the community</button></div></div></div>
  <div class="view" data-viewpane="account" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2 id="acctTitle">Account</h2></div><div class="card">
-  <div id="acctOut">
-   <div id="acctForm"><div class="chips" role="tablist"><button type="button" class="chip" id="acctTabIn" aria-pressed="true">Sign in</button><button type="button" class="chip" id="acctTabUp" aria-pressed="false">Create account</button></div>
-    <form id="acctFormEl" autocomplete="on"><div class="grid"><div style="grid-column:1/-1" id="acctNameRow" hidden><label for="acctName">Your name</label><input id="acctName" autocomplete="name" maxlength="80"></div>
-     <div style="grid-column:1/-1"><label for="acctEmailIn">Email</label><input id="acctEmailIn" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></div>
-     <div style="grid-column:1/-1"><label for="acctPass">Password</label><div class="pwrow"><input id="acctPass" type="password" autocomplete="current-password"><button type="button" id="acctShow" aria-label="Show password">Show</button></div><small class="note" id="acctPassHint" hidden>At least 8 characters.</small></div></div>
-     <div class="actions"><button type="submit" class="primary" id="acctGo">Sign in</button><button type="button" id="acctForgot">Forgot password?</button></div></form>
-    <p class="note">Made your account with Google? <button type="button" class="linkbtn" id="acctSignIn">Sign in with the browser instead</button></p></div>
-   <div id="acctVerify" hidden><p id="acctVerifySay">Enter the 6-digit code we emailed to you.</p><div class="grid"><div style="grid-column:1/-1"><label for="acctCodeIn">Code</label><input id="acctCodeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="12" class="codein"></div></div>
-    <div class="actions"><button type="button" class="primary" id="acctCodeGo">Confirm</button><button type="button" id="acctResend">Send a new code</button><button type="button" id="acctBack">Back</button></div></div>
-   <div id="acctWait" hidden><p>Confirm this code in the browser:</p><p class="acctcode" id="acctCode">—</p><p class="note">Or enter it at surveyxdigital.com/link</p><div class="actions"><button type="button" id="acctCancel">Cancel</button></div></div></div>
+  <div id="acctOut" class="auth">
+   <div class="authtop"><button type="button" class="authskip" id="acctSkip">Skip</button></div>
+   <div class="authbrand"><svg class="authlogo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#07172D"/><circle cx="54" cy="54" r="31" fill="none" stroke="#D6AD55" stroke-width="4"/><path d="M54 13v27M54 68v27M13 54h27M68 54h27" stroke="#D6AD55" stroke-width="4"/><circle cx="54" cy="54" r="10" fill="#D6AD55"/></svg><span>SurveyX GNSS</span></div>
+   <div id="acctForm"><h3 class="authh" id="acctHead">Welcome back</h3><p class="authsub" id="acctSub">Sign in to your SurveyX account</p>
+    <button type="button" class="authalt" id="acctSignIn"><svg class="gicon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
+    <div class="author"><span>or</span></div>
+    <form id="acctFormEl" autocomplete="on" novalidate>
+     <div class="field" id="acctNameRow" hidden><label for="acctName">Full name</label><input id="acctName" autocomplete="name" maxlength="80" placeholder="Your name"></div>
+     <div class="field"><label for="acctEmailIn">Email</label><input id="acctEmailIn" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email" placeholder="name@company.com"></div>
+     <div class="field"><div class="fieldhead"><label for="acctPass">Password</label><button type="button" class="authlink" id="acctForgot">Forgot password?</button></div><div class="pwbox"><input id="acctPass" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="pwshow" id="acctShow" aria-label="Show password">Show</button></div><small class="fieldhint" id="acctPassHint" hidden>At least 8 characters</small></div>
+     <button type="submit" class="authgo" id="acctGo">Sign in</button></form>
+    <p class="authswitch"><span id="acctSwitchTxt">Don't have an account?</span> <button type="button" class="authlink" id="acctTabUp">Create one</button><button type="button" class="authlink" id="acctTabIn" hidden>Sign in</button></p></div>
+   <div id="acctVerify" hidden><h3 class="authh">Check your email</h3><p class="authsub" id="acctVerifySay">Enter the 6-digit code we sent you.</p>
+    <div class="field"><label for="acctCodeIn">Verification code</label><input id="acctCodeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="12" class="codein" placeholder="000000"></div>
+    <button type="button" class="authgo" id="acctCodeGo">Verify</button>
+    <p class="authswitch"><button type="button" class="authlink" id="acctResend">Resend code</button> · <button type="button" class="authlink" id="acctBack">Back</button></p></div>
+   <div id="acctWait" hidden><h3 class="authh">Continue in your browser</h3><p class="authsub">Sign in, then confirm this code:</p><p class="acctcode" id="acctCode">—</p><p class="authsub">Or enter it at surveyxdigital.com/link</p><button type="button" class="authsec" id="acctCancel">Cancel</button></div>
+   <p class="authmsg" id="acctSay" role="status" aria-live="polite"></p>
+   <p class="authlegal">By continuing, you agree to the <button type="button" class="authlink" data-open="/terms">Terms</button> and <button type="button" class="authlink" data-open="/privacy">Privacy Policy</button>.</p>
+  </div>
   <div id="acctIn" hidden><p>Signed in as <b id="acctEmail">—</b></p><p class="cloudsay" id="cloudSay" aria-live="polite">—</p>
    <div class="actions"><button type="button" class="primary" id="cloudNow">Save now</button><button type="button" id="acctSignOut">Sign out</button></div>
    
    <details><summary>Delete the cloud copy</summary><p class="note">The points on this phone stay.</p><div class="actions"><button type="button" class="dark" id="cloudDel">Delete the cloud copy and sign out</button></div></details></div>
-  <p class="note" id="acctSay" aria-live="polite"></p></div><div class="skiprow"><button type="button" id="acctSkip">Skip for now</button></div></div>
+  <p class="note" id="acctInSay" aria-live="polite"></p></div></div>
  <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.10.1</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
 </section>
 </main>
@@ -1153,14 +1176,14 @@ window.surveyxRenderSats=renderSats;
  const REV='surveyx-cloud-rev',KEYS='surveyx-cloud-keys',AT='surveyx-cloud-at',SIG='surveyx-cloud-sig',NOTE='surveyx-cloud-note';
  const rawSet=Storage.prototype.setItem,put=(k,v)=>{try{rawSet.call(LS,k,v)}catch(e){}},drop=k=>{try{LS.removeItem(k)}catch(e){}};
  const born=Date.now();let acct={signedIn:false},busy=false,timer=null,waiting={},paused=false;
- const say=t=>{$('cloudSay').textContent=t;$('acctSmall').textContent=acct.signedIn?t:'Sign in'},note=t=>{$('acctSay').textContent=t||''};
+ const say=t=>{$('cloudSay').textContent=t;$('acctSmall').textContent=acct.signedIn?t:'Sign in'},note=(t,ok)=>{const el=acct.signedIn?$('acctInSay'):$('acctSay');el.textContent=t||'';el.classList.toggle('ok',!!ok)};
  const sig=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
  const when=iso=>{const t=Date.parse(iso||'');if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString()};
  const count=()=>{try{return (JSON.parse(ls.get('surveyx-v2-points')||'[]')||[]).length}catch(e){return 0}};
  const status=()=>{if(!acct.signedIn)return;const at=ls.get(AT);say(at?`Saved to your account ${when(at)} · ${count()} points`:'Not saved to your account yet')};
  const show=()=>{const a=acct.signedIn;$('acctOut').hidden=a;$('acctIn').hidden=!a;if(a)$('acctEmail').textContent=acct.email||'your account';status();if(!a)$('acctSmall').textContent='Sign in'};
  const reset=()=>{for(const k of [REV,KEYS,AT,SIG])drop(k)};
- if(!A||!A.cloudAccount){for(const id of ['acctSignIn','acctGo','acctForgot'])$(id).disabled=true;note('Signing in works in the Android app.');return}
+ if(!A||!A.cloudAccount){for(const id of ['acctSignIn','acctGo','acctForgot'])$(id).disabled=true;$('acctSay').textContent='Signing in works in the Android app.';return}
  try{acct=JSON.parse(A.cloudAccount())||{}}catch(e){acct={}}
  // the Android side answers by calling these
  const ask=(op,start)=>new Promise(res=>{waiting[op]=res;start()});
@@ -1196,19 +1219,19 @@ window.surveyxRenderSats=renderSats;
  // every change to the survey data saves a little later
  const watched=new Set(CLOUD_KEYS);Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===LS&&watched.has(k)&&acct.signedIn){clearTimeout(timer);timer=setTimeout(()=>sync(false),8000)}};
  addEventListener('online',()=>sync(false));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(true)});setInterval(()=>{status();sync(true)},5*60000);
- $('acctSignIn').onclick=()=>{note('Opening the browser…');$('acctForm').hidden=true;A.cloudSignIn()};$('acctCancel').onclick=()=>A.cloudCancelSignIn();
+ $('acctSignIn').onclick=()=>{note('');$('acctForm').hidden=true;A.cloudSignIn()};document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>A.openUrl&&A.openUrl('https://www.surveyxdigital.com'+b.dataset.open));$('acctCancel').onclick=()=>A.cloudCancelSignIn();
  // email and password, in the app (the website's /api/auth/login, /register, /verify-email: the same as the Windows programs)
  let mode='in',challenge='',busyAuth=false;
- const setMode=m=>{mode=m;const up=m==='up';$('acctTabIn').setAttribute('aria-pressed',String(!up));$('acctTabUp').setAttribute('aria-pressed',String(up));$('acctNameRow').hidden=!up;$('acctPassHint').hidden=!up;$('acctForgot').hidden=up;$('acctGo').textContent=up?'Create account':'Sign in';$('acctPass').autocomplete=up?'new-password':'current-password';note('')};
+ const setMode=m=>{mode=m;const up=m==='up';$('acctTabIn').hidden=!up;$('acctTabUp').hidden=up;$('acctSwitchTxt').textContent=up?'Already have an account?':"Don't have an account?";$('acctHead').textContent=up?'Create your account':'Welcome back';$('acctSub').textContent=up?'One account for every SurveyX app':'Sign in to your SurveyX account';$('acctNameRow').hidden=!up;$('acctPassHint').hidden=!up;$('acctForgot').hidden=up;$('acctGo').textContent=up?'Create account':'Sign in';$('acctPass').autocomplete=up?'new-password':'current-password';note('')};
  $('acctTabIn').onclick=()=>setMode('in');$('acctTabUp').onclick=()=>setMode('up');
  $('acctShow').onclick=()=>{const p=$('acctPass'),show=p.type==='password';p.type=show?'text':'password';$('acctShow').textContent=show?'Hide':'Show'};
  const formShown=f=>{$('acctForm').hidden=!f;$('acctVerify').hidden=f;$('acctWait').hidden=true;$('acctSignIn').hidden=false};
  const auth=(op,body,wait)=>{if(busyAuth)return;busyAuth=true;for(const id of ['acctGo','acctCodeGo','acctResend','acctForgot'])$(id).disabled=true;note(wait);A.cloudAuth(op,JSON.stringify(body))};
  window.authResult=r=>{busyAuth=false;for(const id of ['acctGo','acctCodeGo','acctResend','acctForgot'])$(id).disabled=false;
   if(r.signedIn){$('acctPass').value='';$('acctCodeIn').value='';challenge='';formShown(true);window.cloudSignedIn({email:r.email,name:r.name});return}
-  if(r.verifyRequired&&r.challenge){challenge=r.challenge;formShown(false);$('acctVerifySay').textContent=r.twoFactor?'Enter the 6-digit code from your authenticator app, or a recovery code.':r.error||`Enter the 6-digit code we emailed to ${r.sentTo||'you'} (look in Spam too).`;$('acctResend').hidden=!!r.twoFactor;note(r.op==='resend'?'A new code is on its way.':'');setTimeout(()=>$('acctCodeIn').focus(),50);return}
-  if(r.op==='resend'&&r.status===200){note('A new code is on its way. Look in Spam too.');return}
-  if(r.op==='forgot'&&r.status===200){note(r.message||'If an account exists for that email, a reset link is on its way.');return}
+  if(r.verifyRequired&&r.challenge){challenge=r.challenge;formShown(false);$('acctVerifySay').textContent=r.twoFactor?'Enter the 6-digit code from your authenticator app, or a recovery code.':`Enter the 6-digit code we sent to ${r.sentTo||'your email'}.`;$('acctResend').hidden=!!r.twoFactor;note(r.op==='resend'?'A new code is on its way.':'',true);setTimeout(()=>$('acctCodeIn').focus(),50);return}
+  if(r.op==='resend'&&r.status===200){note('A new code is on its way. Check Spam too.',true);return}
+  if(r.op==='forgot'&&r.status===200){note(r.message||'If an account exists for that email, a reset link is on its way.',true);return}
   if(r.restart){challenge='';formShown(true)}
   note(r.error||(r.status===0?'Offline: connect to the internet to sign in.':'That did not work. Try again.'))};
  $('acctFormEl').onsubmit=e=>{e.preventDefault();const email=$('acctEmailIn').value.trim(),password=$('acctPass').value,name=$('acctName').value.trim();
@@ -1226,9 +1249,9 @@ window.surveyxRenderSats=renderSats;
  try{const n=sessionStorage.getItem(NOTE);if(n){sessionStorage.removeItem(NOTE);note(n);$('cloudBarTxt').textContent=n;$('cloudBarGo').hidden=true;$('cloudBar').hidden=false;setTimeout(()=>{$('cloudBar').hidden=true;$('cloudBarGo').hidden=false;$('cloudBarTxt').textContent='Newer points from your account'},6000)}}catch(e){}
  // first start: the sign-in page over everything, once, until signed in or skipped
  const FIRST='surveyx-signin-asked',pane=document.querySelector('[data-viewpane="account"]');
- const endFirst=()=>{put(FIRST,'1');if(!document.body.classList.contains('firstrun'))return;document.body.classList.remove('firstrun');$('acctTitle').textContent='Account';pane.hidden=true;window.surveyxGoto&&window.surveyxGoto('collect')};
+ const endFirst=()=>{put(FIRST,'1');if(!document.body.classList.contains('firstrun'))return;document.body.classList.remove('firstrun');pane.hidden=true;window.surveyxGoto&&window.surveyxGoto('collect')};
  $('acctSkip').onclick=endFirst;
- if(!acct.signedIn&&!ls.get(FIRST)){window.surveyxGoto&&window.surveyxGoto('more:account');document.body.classList.add('firstrun');$('acctTitle').textContent='Sign in to SurveyX';pane.hidden=false}else if(acct.signedIn)put(FIRST,'1');
+ if(!acct.signedIn&&!ls.get(FIRST)){window.surveyxGoto&&window.surveyxGoto('more:account');document.body.classList.add('firstrun');pane.hidden=false}else if(acct.signedIn)put(FIRST,'1');
  const signedIn=window.cloudSignedIn;window.cloudSignedIn=r=>{endFirst();signedIn(r)};
  show();setTimeout(()=>sync(true),2500)})();
 </script>
