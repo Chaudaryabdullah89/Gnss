@@ -28,6 +28,10 @@ Each release: raise `versionCode` and `versionName` in `app/build.gradle`, add a
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.10.2: free satellite imagery
+- Map › 🛰 now uses Esri's free public World Imagery service: no ArcGIS account or API key to type. The key field is gone; a key saved earlier is no longer used.
+- Pictures are still kept on the phone and shown offline; the "Powered by Esri" credit stays on the plan.
+
 ## 2.10.1: sign-in on first start
 - The first time the app opens, the Account sign-in page fills the screen. **Skip for now** goes to the app; it is not shown again after signing in or skipping (More › Account any time).
 
@@ -43,7 +47,7 @@ Each release: raise `versionCode` and `versionName` in `app/build.gradle`, add a
 
 ## 2.9.0: satellite imagery under the map
 - **🛰 button** on the Map plan (and Map › Satellite imagery): an Esri World Imagery photo under the points, lines, drawing and road, placed in the project's own coordinates (UTM, custom TM and the site calibration), north up. The zoom follows the plan: about 0.25 m per pixel close in.
-- Needs your own **ArcGIS API key** (free at developers.arcgis.com, with the Basemaps privilege), typed in Map › Satellite imagery; it is kept only on the phone. Credit "Powered by Esri · Esri, Maxar, Earthstar Geographics" shows on the plan.
+- (2.10.2: no key needed any more.) Credit "Powered by Esri · Esri, Maxar, Earthstar Geographics" shows on the plan.
 - **Works offline:** every picture downloaded is kept in the app's files and shown again without internet. Map › Satellite imagery shows how much is kept and deletes it.
 - The WebView still loads nothing from the network: the app fetches the pictures (MainActivity `tile`) and hands them to the page. In the browser edition the page loads them itself.
 - Imagery is for orientation, never for measuring: it can be a metre or more out.
