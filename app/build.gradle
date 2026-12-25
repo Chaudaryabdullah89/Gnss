@@ -6,8 +6,8 @@ android {
         applicationId 'com.surveyx.gnss'
         minSdk 29
         targetSdk 35
-        versionCode 14
-        versionName '2.10.0'
+        versionCode 15
+        versionName '2.10.1'
     }
     // Release builds are signed with the SurveyX release key, from the release workflow's secrets
     // (.github/workflows/release-apk.yml). Every release must use the same key, or phones cannot update.
