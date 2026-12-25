@@ -42,5 +42,5 @@ assert.deepEqual(I.imgMatrix({ x: 10, y: 20 }, { x: 266, y: 20 }, { x: 10, y: 27
 const T = t17[0], nw = f43(I.imgLatLon(T.x, T.y, 17).lat, I.imgLatLon(T.x, T.y, 17).lon), ne = f43(I.imgLatLon(T.x + 1, T.y, 17).lat, I.imgLatLon(T.x + 1, T.y, 17).lon), sw = f43(I.imgLatLon(T.x, T.y + 1, 17).lat, I.imgLatLon(T.x, T.y + 1, 17).lon);
 const m = I.imgMatrix({ x: nw.e, y: -nw.n }, { x: ne.e, y: -ne.n }, { x: sw.e, y: -sw.n }), cl = I.imgLatLon(T.x + 0.5, T.y + 0.5, 17), cu = f43(cl.lat, cl.lon);
 near(m[0] * 128 + m[2] * 128 + m[4], cu.e, 0.05, 'centre E'); near(-(m[1] * 128 + m[3] * 128 + m[5]), cu.n, 0.05, 'centre N');
-assert.ok(I.imgUrl(17, 1, 2, 'a b').endsWith('/tile/17/2/1?token=a%20b'));
+assert.equal(I.imgUrl(17, 1, 2), 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/2/1');
 console.log('imagery tests passed');

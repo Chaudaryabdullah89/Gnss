@@ -4,8 +4,8 @@
 // between the img:start and img:end marks (python3 tools/sync-blocks.py).
 
 const IMG_MAX_Z=19,IMG_MAX_TILES=48;
-/** Esri World Imagery tile address; the key is the user's own ArcGIS API key */
-function imgUrl(z,x,y,key){return `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(key||'')}`}
+/** Esri World Imagery tile address (the free public service: no key needed) */
+function imgUrl(z,x,y){return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`}
 /** Fractional tile position of a latitude/longitude at zoom z */
 function imgTileXY(lat,lon,z){const n=2**z,la=Math.max(-85.05112878,Math.min(85.05112878,lat))*Math.PI/180;return {x:(lon+180)/360*n,y:(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n}}
 /** Latitude/longitude of a tile corner (x, y may be fractional) */
