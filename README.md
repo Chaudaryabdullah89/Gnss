@@ -17,6 +17,14 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.9.0: satellite imagery under the map
+- **🛰 button** on the Map plan (and Map › Satellite imagery): an Esri World Imagery photo under the points, lines, drawing and road, placed in the project's own coordinates (UTM, custom TM and the site calibration), north up. The zoom follows the plan: about 0.25 m per pixel close in.
+- Needs your own **ArcGIS API key** (free at developers.arcgis.com, with the Basemaps privilege), typed in Map › Satellite imagery; it is kept only on the phone. Credit "Powered by Esri · Esri, Maxar, Earthstar Geographics" shows on the plan.
+- **Works offline:** every picture downloaded is kept in the app's files and shown again without internet. Map › Satellite imagery shows how much is kept and deletes it.
+- The WebView still loads nothing from the network: the app fetches the pictures (MainActivity `tile`) and hands them to the page. In the browser edition the page loads them itself.
+- Imagery is for orientation, never for measuring: it can be a metre or more out.
+- Tile maths in `app/src/main/assets/imagery.js` (copied into index.html by `python3 tools/sync-blocks.py`); `node tests/imagery.test.js`.
+
 ## 2.8.1: the header no longer hides under the status bar
 - On Android 15 and on phones that draw apps edge to edge, the top bar (project, fix and **± accuracy** at the top right) was drawn under the status bar and camera, so the accuracy could not be seen. 2.8.0 padded the WebView, which a WebView ignores when it draws the page; the WebView now sits in a frame and the frame is padded by the status bar, cut-out and navigation bar.
 
