@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
   if(st==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){Intent confirm=it.getParcelableExtra(Intent.EXTRA_INTENT);if(confirm!=null){confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);try{startActivity(confirm);}catch(Exception e){status("updateStatus","Could not open the installer.");}}}
   else if(st==android.content.pm.PackageInstaller.STATUS_SUCCESS)status("updateStatus","Updated.");
   else if(st==android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED)status("updateStatus","Update cancelled.");
-  else if(st==android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT||st==android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE)status("updateStatus","This copy was installed from a test build signed with another key, so Android will not update it. Save a backup (Map › Export & import › Backup (JSON)), uninstall the app once, install the new version from GitHub Releases, and bring the backup back with Import. Later updates then install over it.");
+  else if(st==android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT||st==android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE)status("updateStatus","This copy was installed from a test build signed with another key, so Android will not update it. Sign in under More › Account (or save a backup with Map › Export & import › Backup (JSON)), uninstall the app once, install the new version from GitHub Releases, and sign in again (or import the backup). Later updates then install over it.");
   else status("updateStatus","Update not installed: "+it.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE));}};
  android.content.IntentFilter inf=new android.content.IntentFilter(INSTALL_ACTION);if(Build.VERSION.SDK_INT>=33)registerReceiver(installDone,inf,android.content.Context.RECEIVER_NOT_EXPORTED);else registerReceiver(installDone,inf);
  web.loadUrl(ENTRY);}
@@ -108,7 +108,60 @@ public class MainActivity extends Activity {
    int id=pi.createSession(sp);try(android.content.pm.PackageInstaller.Session ss=pi.openSession(id)){try(InputStream in=new FileInputStream(f);OutputStream o=ss.openWrite("base.apk",0,f.length())){byte[] buf=new byte[65536];int r;while((r=in.read(buf))>0)o.write(buf,0,r);ss.fsync(o);}
     Intent i=new Intent(INSTALL_ACTION).setPackage(getPackageName());android.app.PendingIntent pend=android.app.PendingIntent.getBroadcast(MainActivity.this,id,i,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_MUTABLE);ss.commit(pend.getIntentSender());}}
   catch(Exception e){status("updateStatus",e instanceof IOException&&e.getMessage()!=null?e.getMessage():"Update failed: "+e.getClass().getSimpleName());}finally{updBusy=false;}});}
- @JavascriptInterface public String appVersion(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
+ // ---- SurveyX account and cloud save (website: /api/auth/device/*, /api/gnss/cloud). The session token stays in this app's private storage.
+private static final String SITE="https://www.surveyxdigital.com";
+private final ExecutorService cloudQ=Executors.newSingleThreadExecutor();
+private volatile boolean signInCancel=false;
+private android.content.SharedPreferences acct(){return getSharedPreferences("surveyx-account",MODE_PRIVATE);}
+private static final class Http{int status;byte[] body=new byte[0];HttpURLConnection c;String text(){return new String(body,StandardCharsets.UTF_8);}JSONObject json(){try{return new JSONObject(text());}catch(Exception e){return new JSONObject();}}}
+private Http http(String method,String path,byte[] body,String type,String[] headers,boolean auth)throws IOException{HttpURLConnection c=(HttpURLConnection)new URL(SITE+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(60000);c.setInstanceFollowRedirects(false);c.setRequestProperty("User-Agent","SurveyX-GNSS/"+appVersion());c.setRequestProperty("Accept","application/json");
+ String tok=acct().getString("token","");if(auth&&!tok.isEmpty())c.setRequestProperty("Authorization","Bearer "+tok);if(headers!=null)for(int i=0;i+1<headers.length;i+=2)c.setRequestProperty(headers[i],headers[i+1]);
+ if(body!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type",type);c.setFixedLengthStreamingMode(body.length);try(OutputStream o=c.getOutputStream()){o.write(body);}}
+ Http h=new Http();h.c=c;h.status=c.getResponseCode();InputStream in=h.status>=400?c.getErrorStream():c.getInputStream();if(in!=null)try(InputStream i=in){h.body=readCapped(i,24_000_000);}return h;}
+private static byte[] readCapped(InputStream in,int max)throws IOException{ByteArrayOutputStream b=new ByteArrayOutputStream();byte[] buf=new byte[16384];int n;while((n=in.read(buf))>0){b.write(buf,0,n);if(b.size()>max)throw new IOException("Too large");}return b.toByteArray();}
+private void signedOutHere(){acct().edit().clear().apply();}
+@JavascriptInterface public String cloudAccount(){JSONObject j=new JSONObject();try{android.content.SharedPreferences a=acct();j.put("signedIn",!a.getString("token","").isEmpty());j.put("email",a.getString("email",""));j.put("name",a.getString("name",""));}catch(Exception ignored){}return j.toString();}
+@JavascriptInterface public void cloudSignIn(){signInCancel=false;cloudQ.execute(()->{JSONObject out=new JSONObject();try{
+ Http h=http("POST","/api/auth/device/start","{\"app\":\"SurveyX GNSS (Android)\"}".getBytes(StandardCharsets.UTF_8),"application/json",null,false);JSONObject r=h.json();
+ if(h.status!=200||!r.has("poll")){out.put("error",r.optString("error","Couldn't reach surveyxdigital.com. Check the internet connection."));call("cloudSignInFailed",out.toString());return;}
+ String code=r.getString("code"),poll=r.getString("poll");long until=System.currentTimeMillis()+Math.min(900,r.optInt("expiresIn",600))*1000L;
+ out.put("code",code);call("cloudSignInCode",out.toString());
+ String link=SITE+"/link?code="+code.replaceAll("[^A-Za-z0-9]","");runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(link)));}catch(Exception ignored){}});
+ JSONObject pb=new JSONObject();pb.put("poll",poll);byte[] pbody=pb.toString().getBytes(StandardCharsets.UTF_8);
+ while(!signInCancel&&System.currentTimeMillis()<until){Thread.sleep(3000);if(signInCancel)break;Http p;try{p=http("POST","/api/auth/device/poll",pbody,"application/json",null,false);}catch(IOException e){continue;}
+  JSONObject q=p.json();if(q.has("token")){JSONObject u=q.optJSONObject("user");if(u==null)u=new JSONObject();acct().edit().putString("token",q.getString("token")).putString("email",u.optString("email","")).putString("name",u.optString("name","")).apply();
+   JSONObject ok=new JSONObject();ok.put("email",u.optString("email",""));ok.put("name",u.optString("name",""));call("cloudSignedIn",ok.toString());return;}
+  if("expired".equals(q.optString("state"))||p.status==403){JSONObject f=new JSONObject();f.put("error",q.optString("error","The code expired. Press Sign in to get a new one."));call("cloudSignInFailed",f.toString());return;}}
+ JSONObject f=new JSONObject();f.put("error",signInCancel?"Sign-in cancelled.":"The code expired. Press Sign in to get a new one.");call("cloudSignInFailed",f.toString());
+}catch(Exception e){try{out.put("error","Couldn't reach surveyxdigital.com. Check the internet connection.");}catch(Exception ignored){}call("cloudSignInFailed",out.toString());}});}
+/** Email and password sign-in in the app: op login {email,password}, register {name,email,password}, verify {challenge,code},
+ *  resend {challenge}, forgot {email}. A reply with a session keeps its token here; the page only hears signedIn, email and name. */
+@JavascriptInterface public void cloudAuth(String op,String json){final String path;switch(String.valueOf(op)){case "login":path="/api/auth/login";break;case "register":path="/api/auth/register";break;case "verify":path="/api/auth/verify-email";break;case "resend":path="/api/auth/resend-verify";break;case "forgot":path="/api/auth/forgot-password";break;default:return;}
+ cloudQ.execute(()->{JSONObject out=new JSONObject();try{out.put("op",op);JSONObject body=new JSONObject(json==null?"{}":json);Http h=http("POST",path,body.toString().getBytes(StandardCharsets.UTF_8),"application/json",null,false);JSONObject r=h.json();
+  out.put("status",h.status);for(String k:new String[]{"error","message","verifyRequired","challenge","sentTo","twoFactor","admin","googleOnly","restart","expired"})if(r.has(k))out.put(k,r.get(k));
+  String tok=r.optString("token","");if(h.status==200&&!tok.isEmpty()){JSONObject u=r.optJSONObject("user");if(u==null)u=new JSONObject();acct().edit().putString("token",tok).putString("email",u.optString("email","")).putString("name",u.optString("name","")).apply();out.put("signedIn",true);out.put("email",u.optString("email",""));out.put("name",u.optString("name",""));}
+ }catch(Exception e){try{out.put("status",0);out.put("error","Couldn't reach surveyxdigital.com. Check the internet connection.");}catch(Exception ignored){}}call("authResult",out.toString());});}
+@JavascriptInterface public void cloudCancelSignIn(){signInCancel=true;}
+@JavascriptInterface public void cloudSignOut(){cloudQ.execute(()->{try{http("POST","/api/auth/logout",new byte[0],"application/json",null,true);}catch(Exception ignored){}signedOutHere();call("cloudSignedOut","{}");});}
+private void cloudReply(String op,Http h,JSONObject extra){try{JSONObject r=h==null?new JSONObject():h.json();r.put("op",op);r.put("status",h==null?0:h.status);if(extra!=null)for(java.util.Iterator<String> k=extra.keys();k.hasNext();){String n=k.next();r.put(n,extra.get(n));}
+ if(h!=null&&h.status==401)signedOutHere();call("cloudResult",r.toString());}catch(Exception ignored){}}
+private void cloudFailed(String op){try{JSONObject r=new JSONObject();r.put("op",op);r.put("status",0);r.put("error","offline");call("cloudResult",r.toString());}catch(Exception ignored){}}
+/** The account's latest save: { revision, savedAt, device, points } (revision 0: nothing saved yet) */
+@JavascriptInterface public void cloudHead(){cloudQ.execute(()->{try{cloudReply("head",http("GET","/api/gnss/cloud",null,null,null,true),null);}catch(Exception e){cloudFailed("head");}});}
+/** The account's latest save itself (unzipped JSON text) and its revision */
+@JavascriptInterface public void cloudPull(){cloudQ.execute(()->{try{Http h=http("GET","/api/gnss/cloud?data=1",null,null,null,true);if(h.status!=200){cloudReply("pull",h,null);return;}
+ byte[] raw;try(java.util.zip.GZIPInputStream g=new java.util.zip.GZIPInputStream(new ByteArrayInputStream(h.body))){raw=readCapped(g,60_000_000);}
+ JSONObject x=new JSONObject();x.put("revision",Integer.parseInt(h.c.getHeaderField("X-Revision")));x.put("data",new String(raw,StandardCharsets.UTF_8));x.put("device",URLDecoder.decode(String.valueOf(h.c.getHeaderField("X-Device")),"UTF-8"));
+ JSONObject r=new JSONObject();r.put("op","pull");r.put("status",200);for(java.util.Iterator<String> k=x.keys();k.hasNext();){String n=k.next();r.put(n,x.get(n));}call("cloudResult",r.toString());
+}catch(Exception e){cloudFailed("pull");}});}
+/** Save this phone's copy, made from revision `base`: 200 { head } or 409 { conflict } */
+@JavascriptInterface public void cloudPush(String json,int base,int points){cloudQ.execute(()->{try{ByteArrayOutputStream b=new ByteArrayOutputStream();try(java.util.zip.GZIPOutputStream g=new java.util.zip.GZIPOutputStream(b)){g.write(json.getBytes(StandardCharsets.UTF_8));}
+ String dev=(Build.MANUFACTURER+" "+Build.MODEL).trim();
+ cloudReply("push",http("PUT","/api/gnss/cloud",b.toByteArray(),"application/gzip",new String[]{"X-Base-Revision",String.valueOf(base),"X-Points",String.valueOf(points),"X-Device",URLEncoder.encode(dev,"UTF-8")},true),null);
+}catch(Exception e){cloudFailed("push");}});}
+/** Remove the account's cloud copy (the points on this phone stay) */
+@JavascriptInterface public void cloudDelete(){cloudQ.execute(()->{try{cloudReply("delete",http("DELETE","/api/gnss/cloud",null,null,null,true),null);}catch(Exception e){cloudFailed("delete");}});}
+@JavascriptInterface public String appVersion(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
  @JavascriptInterface public void startPhone(){runOnUiThread(()->startGps());}
  @JavascriptInterface public void stopPhone(){runOnUiThread(()->stopGps());}
  @JavascriptInterface public void listPaired(){runOnUiThread(()->list());}

@@ -106,7 +106,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 .hchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:5px 12px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:13.5px;font-weight:700;max-width:100%}
 .hchip small{font-weight:600;color:#b7ced7;font-size:11.5px}.hchip .ic{width:18px;height:18px;color:var(--gold)}.hchip.warn{background:var(--warnbg);color:#92400e}.hchip.warn .ic,.hchip.warn small{color:#92400e}
 #whyNo{margin:6px 0 0;font-size:12.5px;color:#ffe2ad;line-height:1.35}
-.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
+.pwrow{display:flex;gap:8px}.pwrow input{flex:1}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;min-height:0;box-shadow:none}.codein{font:700 24px ui-monospace,monospace;letter-spacing:.2em;text-align:center}.acctcode{font:700 30px/1.2 ui-monospace,monospace;letter-spacing:.12em;text-align:center;margin:8px 0}.cloudsay{font-weight:600}.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
 .sheet{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
 .sheetbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .sheetbox h3{margin:0}
@@ -123,7 +123,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
  <button type="button" class="pos" id="posBtn" aria-expanded="false" aria-controls="posMore"><span><small>Easting</small><b id="e">—</b></span><span><small>Northing</small><b id="n">—</b></span><span><small>Level</small><b id="z">—</b></span></button>
  <div class="hdrchips"><button type="button" class="hchip" id="zoneBtn" aria-haspopup="dialog" aria-label="Coordinate zone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b id="zoneTxt">UTM</b><small id="zoneSub">zone ▾</small></button><button type="button" class="hchip" id="satBtn" data-goto="more:sats" aria-label="Satellites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg><b id="satTxt">—</b><small>satellites</small></button></div>
  <p id="whyNo" role="status"></p>
- <div class="updbar" id="updBar" hidden><span id="updTxt"></span><button type="button" id="updGo">Install</button><button type="button" id="updLater" aria-label="Not now">✕</button></div>
+ <div class="updbar" id="cloudBar" hidden><span id="cloudBarTxt">Newer points from your account</span><button type="button" id="cloudBarGo">Load</button></div><div class="updbar" id="updBar" hidden><span id="updTxt"></span><button type="button" id="updGo">Install</button><button type="button" id="updLater" aria-label="Not now">✕</button></div>
  <div class="posmore" id="posMore" hidden><span>Satellites <b id="sats">—</b></span><span>HDOP <b id="hdop">—</b></span><p id="latlon">No coordinates yet.</p></div>
  <p id="chline"></p>
 </header>
@@ -198,6 +198,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 
 <section data-tab="more" hidden class="screen">
  <div class="menu" id="moreMenu">
+  <button type="button" class="mrow" data-view="account"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg><span><b>Account</b><small id="acctSmall">Sign in</small></span><span class="chev">›</span></button>
   <button type="button" class="mrow" data-view="receiver"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7M8 9a5 5 0 0 1 8 0M5 6a9 9 0 0 1 14 0"/><circle cx="12" cy="12" r="1"/></svg><span><b>Receiver and RTK</b><small>Bluetooth GNSS receiver, NTRIP corrections</small></span><span class="chev">›</span></button>
   <button type="button" class="mrow" data-view="sats"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg><span><b>Satellites</b><small>Sky plot, signal strength, used in the fix</small></span><span class="chev">›</span></button>
   <button type="button" class="mrow" data-view="features"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span><b>Survey features</b><small>Every survey task and where to find it</small></span><span class="chev">›</span></button>
@@ -250,7 +251,23 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
  <div class="view" data-viewpane="measure" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Distance, bearing and area</h2></div><div class="card"><div class="grid"><div><label>Point A</label><select id="a"></select></div><div><label>Point B</label><select id="b"></select></div></div><div class="actions"><button id="distance">Distance & bearing</button><button id="area">Area of all points</button></div><p class="say" id="calc">Pick two points, or get the area of the project's points in record order.</p>
 </div></div>
  <div class="view" data-viewpane="community" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Surveyor community</h2></div><div class="card"><p class="say">Questions about GNSS, RTK, NTRIP or coordinate systems? Ask surveyors who work with them every day.</p><div class="actions"><button class="dark" id="community">Open the community</button></div></div></div>
- <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.9.1</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
+ <div class="view" data-viewpane="account" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Account</h2></div><div class="card">
+  <div id="acctOut">
+   <div id="acctForm"><div class="chips" role="tablist"><button type="button" class="chip" id="acctTabIn" aria-pressed="true">Sign in</button><button type="button" class="chip" id="acctTabUp" aria-pressed="false">Create account</button></div>
+    <form id="acctFormEl" autocomplete="on"><div class="grid"><div style="grid-column:1/-1" id="acctNameRow" hidden><label for="acctName">Your name</label><input id="acctName" autocomplete="name" maxlength="80"></div>
+     <div style="grid-column:1/-1"><label for="acctEmailIn">Email</label><input id="acctEmailIn" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></div>
+     <div style="grid-column:1/-1"><label for="acctPass">Password</label><div class="pwrow"><input id="acctPass" type="password" autocomplete="current-password"><button type="button" id="acctShow" aria-label="Show password">Show</button></div><small class="note" id="acctPassHint" hidden>At least 8 characters.</small></div></div>
+     <div class="actions"><button type="submit" class="primary" id="acctGo">Sign in</button><button type="button" id="acctForgot">Forgot password?</button></div></form>
+    <p class="note">Made your account with Google? <button type="button" class="linkbtn" id="acctSignIn">Sign in with the browser instead</button></p></div>
+   <div id="acctVerify" hidden><p id="acctVerifySay">Enter the 6-digit code we emailed to you.</p><div class="grid"><div style="grid-column:1/-1"><label for="acctCodeIn">Code</label><input id="acctCodeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="12" class="codein"></div></div>
+    <div class="actions"><button type="button" class="primary" id="acctCodeGo">Confirm</button><button type="button" id="acctResend">Send a new code</button><button type="button" id="acctBack">Back</button></div></div>
+   <div id="acctWait" hidden><p>Confirm this code in the browser:</p><p class="acctcode" id="acctCode">—</p><p class="note">Or enter it at surveyxdigital.com/link</p><div class="actions"><button type="button" id="acctCancel">Cancel</button></div></div></div>
+  <div id="acctIn" hidden><p>Signed in as <b id="acctEmail">—</b></p><p class="cloudsay" id="cloudSay" aria-live="polite">—</p>
+   <div class="actions"><button type="button" class="primary" id="cloudNow">Save now</button><button type="button" id="acctSignOut">Sign out</button></div>
+   
+   <details><summary>Delete the cloud copy</summary><p class="note">The points on this phone stay.</p><div class="actions"><button type="button" class="dark" id="cloudDel">Delete the cloud copy and sign out</button></div></details></div>
+  <p class="note" id="acctSay" aria-live="polite"></p></div></div>
+ <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.10.0</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
 </section>
 </main>
 <div class="sheet" id="zoneSheet" hidden role="dialog" aria-modal="true" aria-labelledby="zoneTitle"><div class="sheetbox">
@@ -607,6 +624,48 @@ function imgTiles(corners,z,max=IMG_MAX_TILES){const xy=corners.map(c=>imgTileXY
 /** SVG matrix(a b c d e f) that puts a 256 px tile with its corners NW, NE, SW at these screen points */
 function imgMatrix(nw,ne,sw){return [(ne.x-nw.x)/256,(ne.y-nw.y)/256,(sw.x-nw.x)/256,(sw.y-nw.y)/256,nw.x,nw.y]}
 /*img:end*/
+/*cloud:start*/
+// SurveyX account cloud save: what goes up, and how a copy from another phone is merged with this one.
+// Pure functions; index.html carries an exact copy between the cloud:start and cloud:end marks
+// (python3 tools/sync-blocks.py).
+
+/** The phone storage that is saved to the account (the ArcGIS key stays on the phone) */
+const CLOUD_KEYS=['surveyx-v2-points','surveyx-v2-settings','surveyx-codes','surveyx-lines','surveyx-cad','surveyx-road','surveyx-targets'];
+const CLOUD_PRIVATE=['esriKey'];
+const cloudParse=s=>{if(s==null||s==='')return null;try{return JSON.parse(s)}catch{return null}};
+/** A point's lasting identity: its key, or for very old points its number, project and time */
+const cloudPointKey=p=>p&&(p.key||`${p.project||''}|${p.id||''}|${p.recordedAt||p.time||''}`);
+/** What this phone would save, from a storage reader get(key) -> string|null */
+function cloudSnapshot(get){const data={};for(const k of CLOUD_KEYS)data[k]=cloudParse(get(k));
+ if(data['surveyx-v2-settings']&&typeof data['surveyx-v2-settings']==='object'){const s={...data['surveyx-v2-settings']};for(const p of CLOUD_PRIVATE)delete s[p];data['surveyx-v2-settings']=s}
+ return {v:1,data}}
+const cloudPoints=snap=>{const p=snap?.data?.['surveyx-v2-points'];return Array.isArray(p)?p:[]};
+const cloudKeysOf=snap=>cloudPoints(snap).map(cloudPointKey).filter(Boolean);
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+/**
+ * Merge this phone's copy with the account's. `base` lists the point keys both had at the last
+ * save from this phone ([] the first time), so a point deleted on one side stays deleted:
+ * - points: on either side and not deleted on the other are kept; this phone's version wins
+ * - roads, CAD drawings, open lines and stake targets (per project): both sides' projects, this phone's wins
+ * - feature codes: both lists, by code, this phone's wins
+ * - settings: this phone's, except on a phone with nothing saved yet, which takes the account's
+ * Returns { snap, pointKeys, added, removed } (added/removed: points that change on this phone)
+ */
+function cloudMerge(local,remote,base){const L=local?.data||{},R=remote?.data||{},B=new Set(base||[]),out={};
+ const lp=cloudPoints(local),rp=cloudPoints(remote),lk=new Set(lp.map(cloudPointKey)),rk=new Set(rp.map(cloudPointKey));
+ const pts=lp.filter(p=>rk.has(cloudPointKey(p))||!B.has(cloudPointKey(p)));
+ const add=rp.filter(p=>!lk.has(cloudPointKey(p))&&!B.has(cloudPointKey(p))).sort((a,b)=>String(a.recordedAt||'').localeCompare(String(b.recordedAt||'')));
+ out['surveyx-v2-points']=pts.concat(add);
+ const fresh=lp.length===0&&B.size===0;
+ for(const k of CLOUD_KEYS){if(k==='surveyx-v2-points')continue;const a=L[k],b=R[k];
+  if(k==='surveyx-v2-settings')out[k]=fresh&&isObj(b)?{...b,...Object.fromEntries(CLOUD_PRIVATE.filter(p=>isObj(a)&&p in a).map(p=>[p,a[p]]))}:(a??b??null);
+  else if(k==='surveyx-codes'&&Array.isArray(a)&&Array.isArray(b)){const seen=new Set(a.map(c=>c&&c.code));out[k]=a.concat(b.filter(c=>c&&!seen.has(c.code)))}
+  else if(isObj(a)&&isObj(b))out[k]={...b,...a};
+  else out[k]=a??b??null}
+ return {snap:{v:1,data:out},pointKeys:out['surveyx-v2-points'].map(cloudPointKey),added:add.length,removed:lp.length-pts.length}}
+/** Whether a merged copy differs from what this phone holds (so the screen must be reloaded) */
+function cloudChanged(local,merged){for(const k of CLOUD_KEYS)if(JSON.stringify(local?.data?.[k]??null)!==JSON.stringify(merged?.data?.[k]??null))return true;return false}
+/*cloud:end*/
 if(typeof module!=='undefined')module.exports={zoneFor,utm,tm,nmea,measure,polygon,parseCSV};
 if(typeof document!=='undefined')(()=>{
 const $=id=>document.getElementById(id),native=window.Android||null,msg=(id,s)=>$(id).textContent=s,fmt=(x,d=3)=>finite(x)?x.toFixed(d):'—',num=id=>$(id).value.trim()===''?null:Number($(id).value),key='surveyx-v2-points',project=()=>$('project').value.trim()||'Default project',crs=()=>($('proj').value==='tm'?`TM${$('tmLon').value}`:`${$('zone').value}${$('hem').value}`)+($('calOn').value==='on'&&cal()?'+CAL':''),uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;let points=[],fix=null,gst=null,source=null,watch=null,timer=null,lastRecorded=0,sats=[],satSt=satState(),zoneManual=false,zoneSetting=false;try{zoneManual=localStorage.getItem('surveyx-zone-manual')==='1'}catch{}try{points=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(points))throw Error()}catch{points=[];msg('recordStatus','Local storage could not be read. Restore a backup.')}
@@ -1086,7 +1145,88 @@ window.surveyxRenderSats=renderSats;
  // old saved tabs (receiver, setup) now live under More
  let t=ls.get('surveyx-tab')||'collect';if(t==='receiver'){t='more';setTimeout(()=>view('receiver'))}else if(t==='setup'){t='more';setTimeout(()=>view('coords'))}go(t)})();
 
-</script><script>(function(){var site='https://www.surveyxdigital.com',url=site+'/surveying-community?from=app-gnss';
+</script><script>
+// SurveyX account and cloud save: sign in with a code confirmed in the browser; every change to the
+// survey data is saved to the account (gzip, by the Android side) a few seconds later, and a copy from
+// another phone is merged in (cloud.js). The phone's own storage is always the working copy.
+(()=>{const A=window.Android,$=id=>document.getElementById(id),LS=localStorage,ls={get:k=>{try{return LS.getItem(k)}catch(e){return null}}};
+ const REV='surveyx-cloud-rev',KEYS='surveyx-cloud-keys',AT='surveyx-cloud-at',SIG='surveyx-cloud-sig',NOTE='surveyx-cloud-note';
+ const rawSet=Storage.prototype.setItem,put=(k,v)=>{try{rawSet.call(LS,k,v)}catch(e){}},drop=k=>{try{LS.removeItem(k)}catch(e){}};
+ const born=Date.now();let acct={signedIn:false},busy=false,timer=null,waiting={},paused=false;
+ const say=t=>{$('cloudSay').textContent=t;$('acctSmall').textContent=acct.signedIn?t:'Sign in'},note=t=>{$('acctSay').textContent=t||''};
+ const sig=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
+ const when=iso=>{const t=Date.parse(iso||'');if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString()};
+ const count=()=>{try{return (JSON.parse(ls.get('surveyx-v2-points')||'[]')||[]).length}catch(e){return 0}};
+ const status=()=>{if(!acct.signedIn)return;const at=ls.get(AT);say(at?`Saved to your account ${when(at)} · ${count()} points`:'Not saved to your account yet')};
+ const show=()=>{const a=acct.signedIn;$('acctOut').hidden=a;$('acctIn').hidden=!a;if(a)$('acctEmail').textContent=acct.email||'your account';status();if(!a)$('acctSmall').textContent='Sign in'};
+ const reset=()=>{for(const k of [REV,KEYS,AT,SIG])drop(k)};
+ if(!A||!A.cloudAccount){for(const id of ['acctSignIn','acctGo','acctForgot'])$(id).disabled=true;note('Signing in works in the Android app.');return}
+ try{acct=JSON.parse(A.cloudAccount())||{}}catch(e){acct={}}
+ // the Android side answers by calling these
+ const ask=(op,start)=>new Promise(res=>{waiting[op]=res;start()});
+ window.cloudResult=r=>{const w=waiting[r.op];delete waiting[r.op];if(r.status===401){acct={signedIn:false};reset();show();note('You were signed out. Sign in again to keep saving to your account.')}if(w)w(r)};
+ window.cloudSignInCode=r=>{$('acctCode').textContent=r.code;$('acctWait').hidden=false;$('acctSignIn').hidden=true;note('')};
+ window.cloudSignInFailed=r=>{$('acctWait').hidden=true;$('acctSignIn').hidden=false;$('acctForm').hidden=false;note(r.error||'Sign-in failed.')};
+ window.cloudSignedIn=r=>{acct={signedIn:true,email:r.email,name:r.name};reset();$('acctWait').hidden=true;$('acctSignIn').hidden=false;show();note('');sync(true)};
+ window.cloudSignedOut=()=>{acct={signedIn:false};reset();show()};
+ // apply a copy from the account: merge again with what is on the phone right now, write it, reload the screens
+ const apply=(remote,base,revision)=>{const local=cloudSnapshot(ls.get),m=cloudMerge(local,remote,base);if(!cloudChanged(local,m.snap))return false;
+  let mine={};try{mine=JSON.parse(ls.get('surveyx-v2-settings')||'{}')||{}}catch(e){}
+  for(const k of CLOUD_KEYS){let v=m.snap.data[k];if(k==='surveyx-v2-settings'&&v&&typeof v==='object'){v={...v};for(const p of CLOUD_PRIVATE)if(p in mine)v[p]=mine[p]}if(v==null)drop(k);else put(k,JSON.stringify(v))}
+  put(REV,String(revision));put(KEYS,JSON.stringify(base.length?base:cloudKeysOf(remote)));drop(SIG);
+  const parts=[];if(m.added)parts.push(m.added+(m.added===1?' point':' points')+' added');if(m.removed)parts.push(m.removed+' deleted on your other phone');
+  try{sessionStorage.setItem(NOTE,parts.length?'From your account: '+parts.join(', ')+'.':'Updated from your account.')}catch(e){}
+  location.reload();return true};
+ const pullAndMerge=async(base,early)=>{const r=await ask('pull',()=>A.cloudPull());if(r.status!==200)return r;let remote;try{remote=JSON.parse(r.data)}catch(e){return {status:500,error:'The cloud copy could not be read.'}}
+  const local=cloudSnapshot(ls.get),m=cloudMerge(local,remote,base);
+  if(cloudChanged(local,m.snap)){if(early){apply(remote,base,r.revision);return {status:'reload'}}paused=true;$('cloudBar').hidden=false;$('cloudBar').dataset.rev=r.revision;window.__cloudRemote=remote;say('Newer data in your account: press Load');return {status:'paused'}}
+  put(REV,String(r.revision));put(KEYS,JSON.stringify(m.pointKeys));return {status:200,merged:true}};
+ async function sync(full){if(!acct.signedIn||busy||paused)return;busy=true;try{
+  const early=Date.now()-born<60000;let rev=+(ls.get(REV)||0),base=[];try{base=JSON.parse(ls.get(KEYS)||'[]')||[]}catch(e){}
+  if(full||rev===0){const h=await ask('head',()=>A.cloudHead());if(h.status===0){say('Offline: your points are on this phone and are saved to your account when it is online');return}if(h.status!==200){if(h.status!==401)say(h.error||'The cloud did not answer. It tries again later.');return}
+   if((h.revision||0)!==rev&&(h.revision||0)>0){const r=await pullAndMerge(rev===0?[]:base,early||full);if(r.status!==200)return;rev=+(ls.get(REV)||0);try{base=JSON.parse(ls.get(KEYS)||'[]')||[]}catch(e){}}}
+  for(let i=0;i<3;i++){const snap=cloudSnapshot(ls.get),text=JSON.stringify(snap),s=sig(text);if(rev>0&&s===ls.get(SIG)){status();return}
+   const n=(snap.data['surveyx-v2-points']||[]).length;say('Saving to your account…');
+   const r=await ask('push',()=>A.cloudPush(text,rev,n));
+   if(r.status===200&&r.head){put(REV,String(r.head.revision));put(KEYS,JSON.stringify(cloudKeysOf(snap)));put(AT,r.head.savedAt||new Date().toISOString());put(SIG,s);status();return}
+   if(r.status===409){const m=await pullAndMerge(base,early);if(m.status!==200)return;rev=+(ls.get(REV)||0);try{base=JSON.parse(ls.get(KEYS)||'[]')||[]}catch(e){}continue}
+   if(r.status===0){say('Offline: your points are on this phone and are saved to your account when it is online');return}
+   if(r.status!==401)say(r.error||'The cloud did not answer. It tries again later.');return}
+ }finally{busy=false}}
+ // every change to the survey data saves a little later
+ const watched=new Set(CLOUD_KEYS);Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===LS&&watched.has(k)&&acct.signedIn){clearTimeout(timer);timer=setTimeout(()=>sync(false),8000)}};
+ addEventListener('online',()=>sync(false));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(true)});setInterval(()=>{status();sync(true)},5*60000);
+ $('acctSignIn').onclick=()=>{note('Opening the browser…');$('acctForm').hidden=true;A.cloudSignIn()};$('acctCancel').onclick=()=>A.cloudCancelSignIn();
+ // email and password, in the app (the website's /api/auth/login, /register, /verify-email: the same as the Windows programs)
+ let mode='in',challenge='',busyAuth=false;
+ const setMode=m=>{mode=m;const up=m==='up';$('acctTabIn').setAttribute('aria-pressed',String(!up));$('acctTabUp').setAttribute('aria-pressed',String(up));$('acctNameRow').hidden=!up;$('acctPassHint').hidden=!up;$('acctForgot').hidden=up;$('acctGo').textContent=up?'Create account':'Sign in';$('acctPass').autocomplete=up?'new-password':'current-password';note('')};
+ $('acctTabIn').onclick=()=>setMode('in');$('acctTabUp').onclick=()=>setMode('up');
+ $('acctShow').onclick=()=>{const p=$('acctPass'),show=p.type==='password';p.type=show?'text':'password';$('acctShow').textContent=show?'Hide':'Show'};
+ const formShown=f=>{$('acctForm').hidden=!f;$('acctVerify').hidden=f;$('acctWait').hidden=true;$('acctSignIn').hidden=false};
+ const auth=(op,body,wait)=>{if(busyAuth)return;busyAuth=true;for(const id of ['acctGo','acctCodeGo','acctResend','acctForgot'])$(id).disabled=true;note(wait);A.cloudAuth(op,JSON.stringify(body))};
+ window.authResult=r=>{busyAuth=false;for(const id of ['acctGo','acctCodeGo','acctResend','acctForgot'])$(id).disabled=false;
+  if(r.signedIn){$('acctPass').value='';$('acctCodeIn').value='';challenge='';formShown(true);window.cloudSignedIn({email:r.email,name:r.name});return}
+  if(r.verifyRequired&&r.challenge){challenge=r.challenge;formShown(false);$('acctVerifySay').textContent=r.twoFactor?'Enter the 6-digit code from your authenticator app, or a recovery code.':r.error||`Enter the 6-digit code we emailed to ${r.sentTo||'you'} (look in Spam too).`;$('acctResend').hidden=!!r.twoFactor;note(r.op==='resend'?'A new code is on its way.':'');setTimeout(()=>$('acctCodeIn').focus(),50);return}
+  if(r.op==='resend'&&r.status===200){note('A new code is on its way. Look in Spam too.');return}
+  if(r.op==='forgot'&&r.status===200){note(r.message||'If an account exists for that email, a reset link is on its way.');return}
+  if(r.restart){challenge='';formShown(true)}
+  note(r.error||(r.status===0?'Offline: connect to the internet to sign in.':'That did not work. Try again.'))};
+ $('acctFormEl').onsubmit=e=>{e.preventDefault();const email=$('acctEmailIn').value.trim(),password=$('acctPass').value,name=$('acctName').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){note('Enter your email address.');return}if(!password){note('Enter your password.');return}
+  if(mode==='up'){if(!name){note('Enter your name.');return}if(password.length<8){note('Use at least 8 characters for your password.');return}auth('register',{name,email,password},'Creating your account…')}
+  else auth('login',{email,password},'Signing in…')};
+ $('acctCodeGo').onclick=()=>{const code=$('acctCodeIn').value.trim();if(!code){note('Enter the code.');return}auth('verify',{challenge,code},'Checking the code…')};
+ $('acctCodeIn').onkeydown=e=>{if(e.key==='Enter')$('acctCodeGo').click()};
+ $('acctResend').onclick=()=>auth('resend',{challenge},'Sending a new code…');$('acctBack').onclick=()=>{challenge='';formShown(true);note('')};
+ $('acctForgot').onclick=()=>{const email=$('acctEmailIn').value.trim();if(!email.includes('@')){note('Type your email above, then press Forgot password.');return}auth('forgot',{email},'Sending a reset link…')};
+ $('cloudNow').onclick=()=>{drop(SIG);sync(true)};
+ $('acctSignOut').onclick=()=>{if(confirm('Sign out? Your points stay on this phone but are no longer saved to your account.'))A.cloudSignOut()};
+ $('cloudDel').onclick=async()=>{if(!confirm('Delete everything saved to your account from this app, and sign this phone out? The points on this phone stay.'))return;const r=await ask('delete',()=>A.cloudDelete());if(r.status===200){A.cloudSignOut();note('The cloud copy was deleted.')}else note(r.status===0?'Offline: try again when the phone is online.':(r.error||'Could not delete. Try again.'))};
+ $('cloudBarGo').onclick=()=>{let base=[];try{base=JSON.parse(ls.get(KEYS)||'[]')||[]}catch(e){}if(window.__cloudRemote&&!apply(window.__cloudRemote,base,+$('cloudBar').dataset.rev)){paused=false;$('cloudBar').hidden=true;sync(false)}};
+ try{const n=sessionStorage.getItem(NOTE);if(n){sessionStorage.removeItem(NOTE);note(n);$('cloudBarTxt').textContent=n;$('cloudBarGo').hidden=true;$('cloudBar').hidden=false;setTimeout(()=>{$('cloudBar').hidden=true;$('cloudBarGo').hidden=false;$('cloudBarTxt').textContent='Newer points from your account'},6000)}}catch(e){}
+ show();setTimeout(()=>sync(true),2500)})();
+</script>
+<script>(function(){var site='https://www.surveyxdigital.com',url=site+'/surveying-community?from=app-gnss';
 /* the website: the community card; the Android app blocks the network in its window, so there the button opens the browser */
 if(!window.Android){var s=document.createElement('script');s.src=(/(^|\.)surveyxdigital\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?'':site)+'/community/sx-community.js';s.defer=true;s.setAttribute('data-app','gnss');document.head.appendChild(s)}
 document.getElementById('community').onclick=function(){if(window.Android&&Android.openUrl)Android.openUrl(url);else if(window.SurveyXCommunity)SurveyXCommunity.open();else window.open(url,'_blank','noopener')}})();</script></body></html>
