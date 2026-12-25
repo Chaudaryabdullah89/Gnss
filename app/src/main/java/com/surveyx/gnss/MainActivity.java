@@ -79,15 +79,30 @@ public class MainActivity extends Activity {
  /* Satellite imagery for the Map plan: Esri World Imagery tiles from the free public service (no key), fetched once and kept
  in the app's files (imagery/z/x/y.jpg) so they show offline in the field. The page asks with tile(); the answer comes
  back as window.tileReady({z,x,y,data|error}), data being a data: URL (the WebView itself loads nothing from the network). */
- @JavascriptInterface public void tile(int z,int x,int y,String key){if(z<1||z>20||x<0||y<0||x>=(1<<z)||y>=(1<<z))return;tiles.execute(()->{JSONObject j=new JSONObject();try{j.put("z",z);j.put("x",x);j.put("y",y);File f=new File(getFilesDir(),"imagery/"+z+"/"+x+"/"+y+".jpg");byte[] b=null;
-  if(f.isFile()&&f.length()>0){b=readAll(new FileInputStream(f));}
-  else{HttpURLConnection c=(HttpURLConnection)new URL("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x).openConnection();c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","SurveyX-GNSS");
-   try{int code=c.getResponseCode();String type=String.valueOf(c.getContentType());if(code==200&&type.startsWith("image/")){b=readAll(c.getInputStream());if(b.length>0&&b.length<3000000){File d=f.getParentFile();if(d!=null)d.mkdirs();File t=new File(f.getPath()+".part");try(FileOutputStream o=new FileOutputStream(t)){o.write(b);}if(!t.renameTo(f))t.delete();}}
-   else j.put("error",code==404?"No imagery here at this zoom":"Imagery service error "+code);}finally{c.disconnect();}}
+ @JavascriptInterface public void tile(int z,int x,int y,String key){if(z<1||z>20||x<0||y<0||x>=(1<<z)||y>=(1<<z))return;tiles.execute(()->{JSONObject j=new JSONObject();try{j.put("z",z);j.put("x",x);j.put("y",y);File f=tileFile(z,x,y);byte[] b=null;
+  if(f.isFile()&&f.length()>0){b=readAll(new FileInputStream(f));if(isNoData("",b)){f.delete();b=null;}}/* grey tiles kept by 2.9.0-2.10.2 */
+  if(b==null){b=fetchTile(z,x,y);
+   /* Esri has no picture here at this zoom (its grey "Map data not yet available" tile): enlarge the matching part of a
+   less detailed tile instead, up to 5 levels up, as web maps do past their last zoom. */
+   for(int d=1;b==null&&d<=5&&z-d>=1;d++){int pz=z-d,px=x>>d,py=y>>d;File pf=tileFile(pz,px,py);byte[] pb=pf.isFile()&&pf.length()>0?readAll(new FileInputStream(pf)):null;if(pb!=null&&isNoData("",pb)){pf.delete();pb=null;}if(pb==null)pb=fetchTile(pz,px,py);if(pb==null)continue;
+    if(!pf.isFile())save(pf,pb);b=enlarge(pb,d,x-(px<<d),y-(py<<d));}
+   if(b==null)j.put("error","No imagery here");else save(f,b);}
   if(b!=null&&b.length>0)j.put("data","data:image/jpeg;base64,"+android.util.Base64.encodeToString(b,android.util.Base64.NO_WRAP));}catch(Exception e){try{j.put("error",e instanceof IOException?"offline":"Imagery: "+e.getClass().getSimpleName());}catch(JSONException ignored){}}call("tileReady",j.toString());});}
+ private File tileFile(int z,int x,int y){return new File(getFilesDir(),"imagery/"+z+"/"+x+"/"+y+".jpg");}
+ /** One Esri World Imagery tile from the free public service; null for its "no data" tile */
+ private byte[] fetchTile(int z,int x,int y)throws IOException{HttpURLConnection c=(HttpURLConnection)new URL("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x).openConnection();c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","SurveyX-GNSS");
+  try{int code=c.getResponseCode();if(code==404)return null;String type=String.valueOf(c.getContentType());if(code!=200||!type.startsWith("image/"))throw new IOException("Imagery service error "+code);
+   byte[] b=readAll(c.getInputStream());if(b.length==0||b.length>3000000)return null;if(isNoData(String.valueOf(c.getHeaderField("ETag")),b))return null;return b;}finally{c.disconnect();}}
+ private static final String NO_DATA_SHA="9eafd300d61393184a4abc1d458564cfd1cd9b6f9c4e9c74687045c0a0e5b858";
+ static boolean isNoData(String etag,byte[] b){if(etag.replace("\"","").matches("v{8,}f"))return true;if(b.length>4000)return false;try{byte[] h=java.security.MessageDigest.getInstance("SHA-256").digest(b);StringBuilder sb=new StringBuilder();for(byte v:h)sb.append(String.format("%02x",v));return NO_DATA_SHA.equals(sb.toString());}catch(Exception e){return false;}}
+ /** The (qx,qy) part, 1/2^d of the width, of a 256 px tile, enlarged to 256 px */
+ private static byte[] enlarge(byte[] jpg,int d,int qx,int qy){android.graphics.Bitmap src=android.graphics.BitmapFactory.decodeByteArray(jpg,0,jpg.length);if(src==null)return null;
+  try{int n=1<<d,w=src.getWidth()/n,h=src.getHeight()/n;if(w<1||h<1)return null;android.graphics.Bitmap part=android.graphics.Bitmap.createBitmap(src,qx*w,qy*h,w,h);android.graphics.Bitmap big=android.graphics.Bitmap.createScaledBitmap(part,256,256,true);
+   ByteArrayOutputStream o=new ByteArrayOutputStream();big.compress(android.graphics.Bitmap.CompressFormat.JPEG,88,o);if(big!=part)big.recycle();if(part!=src)part.recycle();return o.toByteArray();}finally{src.recycle();}}
+ private static void save(File f,byte[] b){try{File d=f.getParentFile();if(d!=null)d.mkdirs();File t=new File(f.getPath()+".part");try(FileOutputStream o=new FileOutputStream(t)){o.write(b);}if(!t.renameTo(f))t.delete();}catch(IOException ignored){}}
  @JavascriptInterface public String imageryInfo(){long[] n=new long[2];count(new File(getFilesDir(),"imagery"),n);return n[0]+","+n[1];}
  @JavascriptInterface public void clearImagery(){workers.execute(()->{delete(new File(getFilesDir(),"imagery"));status("imageryCleared","ok");});}
- @JavascriptInterface public void checkUpdate(boolean quiet){workers.execute(()->{JSONObject r=new JSONObject();try{r.put("quiet",quiet);HttpURLConnection c=(HttpURLConnection)new URL(UPDATE_FEED).openConnection();c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","SurveyX-GNSS");
+ @JavascriptInterface public void checkUpdate(boolean quiet){workers.execute(()->{JSONObject r=new JSONObject();try{r.put("quiet",quiet);HttpURLConnection c=(HttpURLConnection)new URL(UPDATE_FEED).openConnection();c.setUseCaches(false);c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","SurveyX-GNSS");
   try{int code=c.getResponseCode();if(code==404){r.put("error","No release has been published yet.");call("updateInfo",r.toString());return;}if(code!=200)throw new IOException("HTTP "+code);
    byte[] b=readAll(c.getInputStream());if(b.length>100000)throw new IOException("feed too large");JSONObject j=new JSONObject(new String(b,StandardCharsets.UTF_8));
    long vc=j.getLong("versionCode");String url=j.getString("url"),sha=j.getString("sha256").toLowerCase(java.util.Locale.ROOT);long size=j.optLong("size",0);

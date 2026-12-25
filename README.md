@@ -28,6 +28,10 @@ Each release: raise `versionCode` and `versionName` in `app/build.gradle`, add a
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
+## 2.10.3: update check on every start; imagery everywhere
+- The app now checks for a new release each time it is opened or brought back to the screen (at most once a minute), instead of once every 20 hours. A new version shows the "is ready" bar straight away.
+- Satellite imagery no longer shows Esri's grey "Map data not yet available" tiles. Where Esri has no picture at the closest zoom (much of rural Pakistan, deserts), the app enlarges the matching part of the next less detailed picture, up to 5 levels up, and keeps it on the phone. Grey tiles saved by 2.9.0 to 2.10.2 are thrown away and fetched again.
+
 ## 2.10.2: free satellite imagery
 - Map › 🛰 now uses Esri's free public World Imagery service: no ArcGIS account or API key to type. The key field is gone; a key saved earlier is no longer used.
 - Pictures are still kept on the phone and shown offline; the "Powered by Esri" credit stays on the plan.
@@ -42,7 +46,7 @@ Each release: raise `versionCode` and `versionName` in `app/build.gradle`, add a
 - **Delete the cloud copy** removes it from the account and signs the phone out; the points on the phone stay.
 
 ## 2.9.1: automatic updates
-- The app checks GitHub Releases once a day (and with More › About › Check for updates). When a newer version is out, a bar under the header says so; **Install** downloads it, checks its SHA-256 and opens Android's update screen (Android always asks you to confirm an app that is not from the Play Store). ✕ hides the bar for that version.
+- The app checks GitHub Releases each time it opens (and with More › About › Check for updates). When a newer version is out, a bar under the header says so; **Install** downloads it, checks its SHA-256 and opens Android's update screen (Android always asks you to confirm an app that is not from the Play Store). ✕ hides the bar for that version.
 - Releases are signed with one SurveyX release key, so each version installs over the last one and keeps your points. **Copies installed from the test builds (Actions › Build SurveyX Android APK) are signed with a different key every time:** sign in under More › **Account** (2.10.0 and later) or save a backup (Map › Export & import › **Backup (JSON)**), uninstall once, install 2.9.1 from Releases, and bring the backup back with **Import**. After that, updates install over it.
 
 ## 2.9.0: satellite imagery under the map
