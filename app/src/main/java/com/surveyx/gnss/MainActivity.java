@@ -25,6 +25,15 @@ public class MainActivity extends Activity {
  private static final String ENTRY="file:///android_asset/index.html";
  private final ExecutorService workers=Executors.newCachedThreadPool();
  private final ExecutorService tiles=Executors.newFixedThreadPool(4);
+ /* Updates: every release on GitHub carries latest.json (versionCode, versionName, url, sha256, size, notes) and the
+ APK, signed with the same release key. The app checks it, downloads the APK, checks its SHA-256 and hands it to
+ Android's PackageInstaller, which asks the user to confirm. */
+ private static final String UPDATE_FEED="https://github.com/Chaudaryabdullah89/Gnss/releases/latest/download/latest.json";
+ private static final String UPDATE_FROM="https://github.com/Chaudaryabdullah89/Gnss/releases/download/";
+ private static final String INSTALL_ACTION="com.surveyx.gnss.INSTALL_STATUS";
+ private volatile String updUrl,updSha,updName; private volatile long updSize; private volatile boolean updBusy;
+ private android.content.BroadcastReceiver installDone;
+ private long myVersion(){try{return getPackageManager().getPackageInfo(getPackageName(),0).getLongVersionCode();}catch(Exception e){return 0;}}
  private static byte[] readAll(InputStream in)throws IOException{try(InputStream i=in;ByteArrayOutputStream o=new ByteArrayOutputStream()){byte[] buf=new byte[16384];int r;while((r=i.read(buf))>0){o.write(buf,0,r);if(o.size()>3000000)throw new IOException("too large");}return o.toByteArray();}}
  private static void count(File f,long[] n){File[] k=f.listFiles();if(k==null)return;for(File c:k){if(c.isDirectory())count(c,n);else{n[0]++;n[1]+=c.length();}}}
  private static void delete(File f){File[] k=f.listFiles();if(k!=null)for(File c:k)delete(c);f.delete();}
@@ -38,7 +47,15 @@ public class MainActivity extends Activity {
  left the header (fix and accuracy at the top right) under the status bar. The strip is the header's navy. */
  android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.setBackgroundColor(0xff0b2a35);root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));setContentView(root);getWindow().getDecorView().setBackgroundColor(0xff0b2a35);
  root.setOnApplyWindowInsetsListener((v,insets)->{int l,t,r,b;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());l=i.left;t=i.top;r=i.right;b=i.bottom;}else{l=insets.getSystemWindowInsetLeft();t=insets.getSystemWindowInsetTop();r=insets.getSystemWindowInsetRight();b=insets.getSystemWindowInsetBottom();}v.setPadding(l,t,r,b);/* used here, so the page's env(safe-area-inset-*) stays 0 and nothing is added twice */return Build.VERSION.SDK_INT>=30?WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();});
- root.requestApplyInsets();web.loadUrl(ENTRY);}
+ root.requestApplyInsets();
+ installDone=new android.content.BroadcastReceiver(){@Override public void onReceive(android.content.Context ctx,Intent it){int st=it.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-999);
+  if(st==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){Intent confirm=it.getParcelableExtra(Intent.EXTRA_INTENT);if(confirm!=null){confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);try{startActivity(confirm);}catch(Exception e){status("updateStatus","Could not open the installer.");}}}
+  else if(st==android.content.pm.PackageInstaller.STATUS_SUCCESS)status("updateStatus","Updated.");
+  else if(st==android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED)status("updateStatus","Update cancelled.");
+  else if(st==android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT||st==android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE)status("updateStatus","This copy was installed from a test build signed with another key, so Android will not update it. Save a backup (Map › Export & import › Backup (JSON)), uninstall the app once, install the new version from GitHub Releases, and bring the backup back with Import. Later updates then install over it.");
+  else status("updateStatus","Update not installed: "+it.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE));}};
+ android.content.IntentFilter inf=new android.content.IntentFilter(INSTALL_ACTION);if(Build.VERSION.SDK_INT>=33)registerReceiver(installDone,inf,android.content.Context.RECEIVER_NOT_EXPORTED);else registerReceiver(installDone,inf);
+ web.loadUrl(ENTRY);}
  private void call(String method,String json){runOnUiThread(()->{if(web!=null&&!isFinishing())web.evaluateJavascript("window."+method+" && window."+method+"("+json+")",null);});}
  private void status(String method,String s){call(method,JSONObject.quote(s));}
  private boolean has(String permission){return checkSelfPermission(permission)==PackageManager.PERMISSION_GRANTED;}
@@ -71,6 +88,27 @@ public class MainActivity extends Activity {
   if(b!=null&&b.length>0)j.put("data","data:image/jpeg;base64,"+android.util.Base64.encodeToString(b,android.util.Base64.NO_WRAP));}catch(Exception e){try{j.put("error",e instanceof IOException?"offline":"Imagery: "+e.getClass().getSimpleName());}catch(JSONException ignored){}}call("tileReady",j.toString());});}
  @JavascriptInterface public String imageryInfo(){long[] n=new long[2];count(new File(getFilesDir(),"imagery"),n);return n[0]+","+n[1];}
  @JavascriptInterface public void clearImagery(){workers.execute(()->{delete(new File(getFilesDir(),"imagery"));status("imageryCleared","ok");});}
+ @JavascriptInterface public void checkUpdate(boolean quiet){workers.execute(()->{JSONObject r=new JSONObject();try{r.put("quiet",quiet);HttpURLConnection c=(HttpURLConnection)new URL(UPDATE_FEED).openConnection();c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","SurveyX-GNSS");
+  try{int code=c.getResponseCode();if(code==404){r.put("error","No release has been published yet.");call("updateInfo",r.toString());return;}if(code!=200)throw new IOException("HTTP "+code);
+   byte[] b=readAll(c.getInputStream());if(b.length>100000)throw new IOException("feed too large");JSONObject j=new JSONObject(new String(b,StandardCharsets.UTF_8));
+   long vc=j.getLong("versionCode");String url=j.getString("url"),sha=j.getString("sha256").toLowerCase(java.util.Locale.ROOT);long size=j.optLong("size",0);
+   if(!url.startsWith(UPDATE_FROM)||!sha.matches("[0-9a-f]{64}"))throw new IOException("The update feed is not valid");
+   boolean newer=vc>myVersion();if(newer){updUrl=url;updSha=sha;updSize=size;updName=j.optString("versionName","");}
+   r.put("available",newer);r.put("latest",j.optString("versionName",""));r.put("notes",j.optString("notes",""));r.put("size",size);}finally{c.disconnect();}}
+  catch(Exception e){try{r.put("error",e instanceof IOException&&e.getMessage()!=null&&e.getMessage().startsWith("The")?e.getMessage():"Could not check for updates (no internet?)");}catch(JSONException ignored){}}
+  call("updateInfo",r.toString());});}
+ @JavascriptInterface public void installUpdate(){workers.execute(()->{if(updBusy)return;if(updUrl==null){status("updateStatus","Check for updates first.");return;}
+  if(!getPackageManager().canRequestPackageInstalls()){status("updateStatus","Allow SurveyX GNSS to install updates (the switch on the screen that opened), then come back and press Install again.");runOnUiThread(()->{try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}});return;}
+  updBusy=true;File f=new File(getCacheDir(),"update.apk");try{HttpURLConnection c=(HttpURLConnection)new URL(updUrl).openConnection();c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setRequestProperty("User-Agent","SurveyX-GNSS");
+   java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");long got=0,total=updSize;int last=-1;
+   try{if(c.getResponseCode()!=200)throw new IOException("Download failed (HTTP "+c.getResponseCode()+")");if(total<=0)total=c.getContentLengthLong();
+    try(InputStream in=c.getInputStream();OutputStream o=new FileOutputStream(f)){byte[] buf=new byte[65536];int r;while((r=in.read(buf))>0){o.write(buf,0,r);md.update(buf,0,r);got+=r;if(got>150000000L)throw new IOException("Download too large");int pc=total>0?(int)(got*100/total):-1;if(pc/5!=last/5){last=pc;status("updateStatus","Downloading "+updName+"… "+(pc>=0?pc+" %":(got/1048576)+" MB"));}}}}finally{c.disconnect();}
+   StringBuilder hex=new StringBuilder();for(byte x:md.digest())hex.append(String.format("%02x",x));if(!hex.toString().equals(updSha)){f.delete();throw new IOException("The download is damaged (checksum differs). Try again.");}
+   status("updateStatus","Opening the installer…");android.content.pm.PackageInstaller pi=getPackageManager().getPackageInstaller();android.content.pm.PackageInstaller.SessionParams sp=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);sp.setAppPackageName(getPackageName());sp.setSize(f.length());
+   int id=pi.createSession(sp);try(android.content.pm.PackageInstaller.Session ss=pi.openSession(id)){try(InputStream in=new FileInputStream(f);OutputStream o=ss.openWrite("base.apk",0,f.length())){byte[] buf=new byte[65536];int r;while((r=in.read(buf))>0)o.write(buf,0,r);ss.fsync(o);}
+    Intent i=new Intent(INSTALL_ACTION).setPackage(getPackageName());android.app.PendingIntent pend=android.app.PendingIntent.getBroadcast(MainActivity.this,id,i,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_MUTABLE);ss.commit(pend.getIntentSender());}}
+  catch(Exception e){status("updateStatus",e instanceof IOException&&e.getMessage()!=null?e.getMessage():"Update failed: "+e.getClass().getSimpleName());}finally{updBusy=false;}});}
+ @JavascriptInterface public String appVersion(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
  @JavascriptInterface public void startPhone(){runOnUiThread(()->startGps());}
  @JavascriptInterface public void stopPhone(){runOnUiThread(()->stopGps());}
  @JavascriptInterface public void listPaired(){runOnUiThread(()->list());}
@@ -99,5 +137,5 @@ public class MainActivity extends Activity {
  @Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==SAVE){String text=pendingText;pendingText=null;if(c!=RESULT_OK||d==null||text==null)return;Uri uri=d.getData();workers.execute(()->{try(OutputStream o=getContentResolver().openOutputStream(uri,"wt")){if(o==null)throw new IOException("No output stream");o.write(text.getBytes(StandardCharsets.UTF_8));status("fileStatus","Export saved");}catch(Exception e){status("fileStatus","Export failed: "+e.getMessage());}});}else if(r==OPEN&&c==RESULT_OK&&d!=null){Uri uri=d.getData();workers.execute(()->{try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream b=new ByteArrayOutputStream()){if(in==null)throw new IOException("No input stream");byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(b.size()+n>15000000)throw new IOException("File exceeds 15 MB");b.write(buf,0,n);}call("importText",JSONObject.quote(b.toString("UTF-8")));}catch(Exception e){status("fileStatus","Import failed: "+e.getMessage());}});}}
  @Override protected void onResume(){super.onResume();active=true;}
  @Override protected void onStop(){active=false;stopGps();disconnect();if(web!=null)web.evaluateJavascript("window.foregroundStopped && window.foregroundStopped()",null);super.onStop();}
- @Override protected void onDestroy(){stopGps();disconnect();workers.shutdownNow();if(web!=null){web.removeJavascriptInterface("Android");web.destroy();web=null;}super.onDestroy();}
+ @Override protected void onDestroy(){if(installDone!=null){try{unregisterReceiver(installDone);}catch(Exception ignored){}installDone=null;}stopGps();disconnect();workers.shutdownNow();if(web!=null){web.removeJavascriptInterface("Android");web.destroy();web=null;}super.onDestroy();}
 }

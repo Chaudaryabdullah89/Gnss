@@ -6,8 +6,27 @@ android {
         applicationId 'com.surveyx.gnss'
         minSdk 29
         targetSdk 35
-        versionCode 12
-        versionName '2.9.0'
+        versionCode 13
+        versionName '2.9.1'
+    }
+    // Release builds are signed with the SurveyX release key, from the release workflow's secrets
+    // (.github/workflows/release-apk.yml). Every release must use the same key, or phones cannot update.
+    signingConfigs {
+        release {
+            def ks = System.getenv('SURVEYX_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SURVEYX_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SURVEYX_KEY_ALIAS')
+                keyPassword System.getenv('SURVEYX_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('SURVEYX_KEYSTORE')) signingConfig signingConfigs.release
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
