@@ -106,7 +106,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 .hchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:5px 12px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:13.5px;font-weight:700;max-width:100%}
 .hchip small{font-weight:600;color:#b7ced7;font-size:11.5px}.hchip .ic{width:18px;height:18px;color:var(--gold)}.hchip.warn{background:var(--warnbg);color:#92400e}.hchip.warn .ic,.hchip.warn small{color:#92400e}
 #whyNo{margin:6px 0 0;font-size:12.5px;color:#ffe2ad;line-height:1.35}
-.acctcode{font:700 30px/1.2 ui-monospace,monospace;letter-spacing:.12em;text-align:center;margin:8px 0}.cloudsay{font-weight:600}.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
+.pwrow{display:flex;gap:8px}.pwrow input{flex:1}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;min-height:0;box-shadow:none}.codein{font:700 24px ui-monospace,monospace;letter-spacing:.2em;text-align:center}.acctcode{font:700 30px/1.2 ui-monospace,monospace;letter-spacing:.12em;text-align:center;margin:8px 0}.cloudsay{font-weight:600}.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
 .sheet{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
 .sheetbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .sheetbox h3{margin:0}
@@ -253,8 +253,15 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
  <div class="view" data-viewpane="community" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Surveyor community</h2></div><div class="card"><p class="say">Questions about GNSS, RTK, NTRIP or coordinate systems? Ask surveyors who work with them every day.</p><div class="actions"><button class="dark" id="community">Open the community</button></div></div></div>
  <div class="view" data-viewpane="account" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Account and cloud save</h2></div><div class="card">
   <div id="acctOut"><p>Sign in with your free <b>SurveyX account</b> and the app saves your points, projects, roads, codes, drawings and settings to it by itself, whenever you change something and the phone is online. On a new or reset phone, sign in and everything comes back. No backup files to remember.</p>
-   <div class="actions"><button type="button" class="primary" id="acctSignIn">Sign in or create an account</button></div>
-   <div id="acctWait" hidden><p>Your browser opened <b>surveyxdigital.com</b>. Sign in or create an account there, then confirm this code:</p><p class="acctcode" id="acctCode">—</p><p class="note">Browser didn't open? Go to surveyxdigital.com/link on any device and enter the code. It works for 10 minutes.</p><div class="actions"><button type="button" id="acctCancel">Cancel</button></div></div></div>
+   <div id="acctForm"><div class="chips" role="tablist"><button type="button" class="chip" id="acctTabIn" aria-pressed="true">Sign in</button><button type="button" class="chip" id="acctTabUp" aria-pressed="false">Create account</button></div>
+    <form id="acctFormEl" autocomplete="on"><div class="grid"><div style="grid-column:1/-1" id="acctNameRow" hidden><label for="acctName">Your name</label><input id="acctName" autocomplete="name" maxlength="80"></div>
+     <div style="grid-column:1/-1"><label for="acctEmailIn">Email</label><input id="acctEmailIn" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></div>
+     <div style="grid-column:1/-1"><label for="acctPass">Password</label><div class="pwrow"><input id="acctPass" type="password" autocomplete="current-password"><button type="button" id="acctShow" aria-label="Show password">Show</button></div><small class="note" id="acctPassHint" hidden>At least 8 characters.</small></div></div>
+     <div class="actions"><button type="submit" class="primary" id="acctGo">Sign in</button><button type="button" id="acctForgot">Forgot password?</button></div></form>
+    <p class="note">Made your account with Google? <button type="button" class="linkbtn" id="acctSignIn">Sign in with the browser instead</button></p></div>
+   <div id="acctVerify" hidden><p id="acctVerifySay">Enter the 6-digit code we emailed to you.</p><div class="grid"><div style="grid-column:1/-1"><label for="acctCodeIn">Code</label><input id="acctCodeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="12" class="codein"></div></div>
+    <div class="actions"><button type="button" class="primary" id="acctCodeGo">Confirm</button><button type="button" id="acctResend">Send a new code</button><button type="button" id="acctBack">Back</button></div></div>
+   <div id="acctWait" hidden><p>Your browser opened <b>surveyxdigital.com</b>. Sign in there, then confirm this code:</p><p class="acctcode" id="acctCode">—</p><p class="note">Browser didn't open? Go to surveyxdigital.com/link on any device and enter the code. It works for 10 minutes.</p><div class="actions"><button type="button" id="acctCancel">Cancel</button></div></div></div>
   <div id="acctIn" hidden><p>Signed in as <b id="acctEmail">—</b></p><p class="cloudsay" id="cloudSay" aria-live="polite">—</p>
    <div class="actions"><button type="button" class="primary" id="cloudNow">Save now</button><button type="button" id="acctSignOut">Sign out</button></div>
    <p class="note">Using the account on two phones? Points recorded on both are combined. A point deleted on one phone is deleted on the other at its next save.</p>
@@ -1153,13 +1160,13 @@ window.surveyxRenderSats=renderSats;
  const status=()=>{if(!acct.signedIn)return;const at=ls.get(AT);say(at?`Saved to your account ${when(at)} · ${count()} points`:'Not saved to your account yet')};
  const show=()=>{const a=acct.signedIn;$('acctOut').hidden=a;$('acctIn').hidden=!a;if(a)$('acctEmail').textContent=acct.email||'your account';status();if(!a)$('acctSmall').textContent='Sign in so your points are saved by themselves'};
  const reset=()=>{for(const k of [REV,KEYS,AT,SIG])drop(k)};
- if(!A||!A.cloudAccount){$('acctSignIn').disabled=true;note('Signing in works in the Android app.');return}
+ if(!A||!A.cloudAccount){for(const id of ['acctSignIn','acctGo','acctForgot'])$(id).disabled=true;note('Signing in works in the Android app.');return}
  try{acct=JSON.parse(A.cloudAccount())||{}}catch(e){acct={}}
  // the Android side answers by calling these
  const ask=(op,start)=>new Promise(res=>{waiting[op]=res;start()});
  window.cloudResult=r=>{const w=waiting[r.op];delete waiting[r.op];if(r.status===401){acct={signedIn:false};reset();show();note('You were signed out. Sign in again to keep saving to your account.')}if(w)w(r)};
  window.cloudSignInCode=r=>{$('acctCode').textContent=r.code;$('acctWait').hidden=false;$('acctSignIn').hidden=true;note('')};
- window.cloudSignInFailed=r=>{$('acctWait').hidden=true;$('acctSignIn').hidden=false;note(r.error||'Sign-in failed.')};
+ window.cloudSignInFailed=r=>{$('acctWait').hidden=true;$('acctSignIn').hidden=false;$('acctForm').hidden=false;note(r.error||'Sign-in failed.')};
  window.cloudSignedIn=r=>{acct={signedIn:true,email:r.email,name:r.name};reset();$('acctWait').hidden=true;$('acctSignIn').hidden=false;show();note('');sync(true)};
  window.cloudSignedOut=()=>{acct={signedIn:false};reset();show()};
  // apply a copy from the account: merge again with what is on the phone right now, write it, reload the screens
@@ -1189,7 +1196,29 @@ window.surveyxRenderSats=renderSats;
  // every change to the survey data saves a little later
  const watched=new Set(CLOUD_KEYS);Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===LS&&watched.has(k)&&acct.signedIn){clearTimeout(timer);timer=setTimeout(()=>sync(false),8000)}};
  addEventListener('online',()=>sync(false));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(true)});setInterval(()=>{status();sync(true)},5*60000);
- $('acctSignIn').onclick=()=>{note('Opening the browser…');A.cloudSignIn()};$('acctCancel').onclick=()=>A.cloudCancelSignIn();
+ $('acctSignIn').onclick=()=>{note('Opening the browser…');$('acctForm').hidden=true;A.cloudSignIn()};$('acctCancel').onclick=()=>A.cloudCancelSignIn();
+ // email and password, in the app (the website's /api/auth/login, /register, /verify-email: the same as the Windows programs)
+ let mode='in',challenge='',busyAuth=false;
+ const setMode=m=>{mode=m;const up=m==='up';$('acctTabIn').setAttribute('aria-pressed',String(!up));$('acctTabUp').setAttribute('aria-pressed',String(up));$('acctNameRow').hidden=!up;$('acctPassHint').hidden=!up;$('acctForgot').hidden=up;$('acctGo').textContent=up?'Create account':'Sign in';$('acctPass').autocomplete=up?'new-password':'current-password';note('')};
+ $('acctTabIn').onclick=()=>setMode('in');$('acctTabUp').onclick=()=>setMode('up');
+ $('acctShow').onclick=()=>{const p=$('acctPass'),show=p.type==='password';p.type=show?'text':'password';$('acctShow').textContent=show?'Hide':'Show'};
+ const formShown=f=>{$('acctForm').hidden=!f;$('acctVerify').hidden=f;$('acctWait').hidden=true;$('acctSignIn').hidden=false};
+ const auth=(op,body,wait)=>{if(busyAuth)return;busyAuth=true;for(const id of ['acctGo','acctCodeGo','acctResend','acctForgot'])$(id).disabled=true;note(wait);A.cloudAuth(op,JSON.stringify(body))};
+ window.authResult=r=>{busyAuth=false;for(const id of ['acctGo','acctCodeGo','acctResend','acctForgot'])$(id).disabled=false;
+  if(r.signedIn){$('acctPass').value='';$('acctCodeIn').value='';challenge='';formShown(true);window.cloudSignedIn({email:r.email,name:r.name});return}
+  if(r.verifyRequired&&r.challenge){challenge=r.challenge;formShown(false);$('acctVerifySay').textContent=r.twoFactor?'Enter the 6-digit code from your authenticator app, or a recovery code.':r.error||`Enter the 6-digit code we emailed to ${r.sentTo||'you'} (look in Spam too).`;$('acctResend').hidden=!!r.twoFactor;note(r.op==='resend'?'A new code is on its way.':'');setTimeout(()=>$('acctCodeIn').focus(),50);return}
+  if(r.op==='resend'&&r.status===200){note('A new code is on its way. Look in Spam too.');return}
+  if(r.op==='forgot'&&r.status===200){note(r.message||'If an account exists for that email, a reset link is on its way.');return}
+  if(r.restart){challenge='';formShown(true)}
+  note(r.error||(r.status===0?'Offline: connect to the internet to sign in.':'That did not work. Try again.'))};
+ $('acctFormEl').onsubmit=e=>{e.preventDefault();const email=$('acctEmailIn').value.trim(),password=$('acctPass').value,name=$('acctName').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){note('Enter your email address.');return}if(!password){note('Enter your password.');return}
+  if(mode==='up'){if(!name){note('Enter your name.');return}if(password.length<8){note('Use at least 8 characters for your password.');return}auth('register',{name,email,password},'Creating your account…')}
+  else auth('login',{email,password},'Signing in…')};
+ $('acctCodeGo').onclick=()=>{const code=$('acctCodeIn').value.trim();if(!code){note('Enter the code.');return}auth('verify',{challenge,code},'Checking the code…')};
+ $('acctCodeIn').onkeydown=e=>{if(e.key==='Enter')$('acctCodeGo').click()};
+ $('acctResend').onclick=()=>auth('resend',{challenge},'Sending a new code…');$('acctBack').onclick=()=>{challenge='';formShown(true);note('')};
+ $('acctForgot').onclick=()=>{const email=$('acctEmailIn').value.trim();if(!email.includes('@')){note('Type your email above, then press Forgot password.');return}auth('forgot',{email},'Sending a reset link…')};
  $('cloudNow').onclick=()=>{drop(SIG);sync(true)};
  $('acctSignOut').onclick=()=>{if(confirm('Sign out? Your points stay on this phone but are no longer saved to your account.'))A.cloudSignOut()};
  $('cloudDel').onclick=async()=>{if(!confirm('Delete everything saved to your account from this app, and sign this phone out? The points on this phone stay.'))return;const r=await ask('delete',()=>A.cloudDelete());if(r.status===200){A.cloudSignOut();note('The cloud copy was deleted.')}else note(r.status===0?'Offline: try again when the phone is online.':(r.error||'Could not delete. Try again.'))};
