@@ -48,7 +48,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: for t in tests/*.test.js; do node "$t" || exit 1; done
+      # the same tests as build-apk.yml (tests/ui_bridge.test.js needs Playwright, which the runner lacks)
+      - run: node tests/survey.test.js && node tests/cad.test.js && node tests/road.test.js && node tests/xsec.test.js && node tests/stake.test.js && node tests/satgeo.test.js && node tests/imagery.test.js && node tests/cloud.test.js
       - name: Build the signed APK
         env:
           SURVEYX_KEYSTORE_PASSWORD: ${{ secrets.SURVEYX_KEYSTORE_PASSWORD }}
