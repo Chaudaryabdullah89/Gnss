@@ -1,0 +1,78 @@
+name: Release SurveyX GNSS APK
+# Push a tag v<versionName> (for example v2.9.1) and this builds the APK signed with the release key and
+# publishes a GitHub release with it and latest.json, which the app reads to offer the update.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must match versionName
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          N=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
+          C=$(sed -n "s/.*versionCode \([0-9][0-9]*\).*/\1/p" app/build.gradle)
+          if [ "$V" != "$N" ]; then echo "::error::Tag $GITHUB_REF_NAME, but app/build.gradle has versionName $N. Raise versionName and versionCode first."; exit 1; fi
+          echo "VNAME=$N" >> "$GITHUB_ENV"; echo "VCODE=$C" >> "$GITHUB_ENV"
+      - name: Signing key
+        shell: bash
+        env:
+          KS: ${{ secrets.SURVEYX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Add the secrets SURVEYX_KEYSTORE_BASE64, SURVEYX_KEYSTORE_PASSWORD, SURVEYX_KEY_ALIAS and SURVEYX_KEY_PASSWORD (README: Releasing)."; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/surveyx.jks"
+          echo "SURVEYX_KEYSTORE=$RUNNER_TEMP/surveyx.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Use runner Android SDK
+        shell: bash
+        run: |
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          test -x "$sdkmanager"
+          "$sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: for t in tests/*.test.js; do node "$t" || exit 1; done
+      - name: Build the signed APK
+        env:
+          SURVEYX_KEYSTORE_PASSWORD: ${{ secrets.SURVEYX_KEYSTORE_PASSWORD }}
+          SURVEYX_KEY_ALIAS: ${{ secrets.SURVEYX_KEY_ALIAS }}
+          SURVEYX_KEY_PASSWORD: ${{ secrets.SURVEYX_KEY_PASSWORD }}
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Release files and latest.json
+        shell: bash
+        run: |
+          mkdir -p dist
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
+          cp "$APK" "dist/SurveyX-GNSS-$VNAME.apk"; cp "$APK" dist/SurveyX-GNSS.apk
+          SHA=$(sha256sum "dist/SurveyX-GNSS-$VNAME.apk" | cut -d' ' -f1); SIZE=$(stat -c%s "dist/SurveyX-GNSS-$VNAME.apk")
+          # the release notes: the README section "## <version>: ..." up to the next "## "
+          awk -v v="## $VNAME:" 'index($0,v)==1{on=1;print;next} /^## /{if(on)exit} on' README.md > notes.md
+          TITLE=$(head -1 notes.md | sed "s/^## $VNAME: *//"); [ -s notes.md ] || echo "SurveyX GNSS $VNAME" > notes.md
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/SurveyX-GNSS-$VNAME.apk"
+          node -e 'const [vc,vn,url,sha,size,notes]=process.argv.slice(1);require("fs").writeFileSync("dist/latest.json",JSON.stringify({versionCode:+vc,versionName:vn,url,sha256:sha,size:+size,notes,released:new Date().toISOString().slice(0,10)},null,1)+"\n")' "$VCODE" "$VNAME" "$URL" "$SHA" "$SIZE" "$TITLE"
+          cat dist/latest.json
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "dist/SurveyX-GNSS-$VNAME.apk" dist/SurveyX-GNSS.apk dist/latest.json --title "SurveyX GNSS $VNAME" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/surveyx.jks"

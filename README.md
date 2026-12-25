@@ -9,6 +9,17 @@ Android 10+ project, package com.surveyx.gnss. Rebuilt from the supplied HTML pr
 
 Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0; run `gradle :app:assembleDebug`. Output: `app/build/outputs/apk/debug/app-debug.apk`. Use a managed release keystore for a production release.
 
+## Releasing (signed APK and automatic updates)
+One-time: make the release key and give it to GitHub as secrets. **Keep the .jks file and its password safe: without them no later version can update the app on phones.**
+```
+keytool -genkeypair -v -keystore surveyx-gnss-release.jks -alias surveyx -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=SurveyX Digital"
+gh secret set SURVEYX_KEYSTORE_BASE64 --repo Chaudaryabdullah89/Gnss --body "$(base64 -i surveyx-gnss-release.jks)"
+gh secret set SURVEYX_KEYSTORE_PASSWORD --repo Chaudaryabdullah89/Gnss   # the keystore password
+gh secret set SURVEYX_KEY_PASSWORD --repo Chaudaryabdullah89/Gnss        # the same password
+gh secret set SURVEYX_KEY_ALIAS --repo Chaudaryabdullah89/Gnss --body surveyx
+```
+Each release: raise `versionCode` and `versionName` in `app/build.gradle`, add a `## <version>: ...` section here (it becomes the release notes), merge, then push the tag `v<versionName>` (for example `v2.9.1`). `.github/workflows/release-apk.yml` builds the signed APK and publishes it with `latest.json`; phones offer the update within a day.
+
 ## What is implemented
 - Native Android GPS in the foreground; browser GPS in the browser edition (requires a secure origin and location permission).
 - WGS84 UTM north/south conversion; set the correct zone for each project. Defaults to 43N as a starting point for the user in central Punjab, Pakistan. No local datum/geoid/grid-to-ground conversion.
@@ -16,6 +27,10 @@ Local build: JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0;
 - Distance, grid bearing, simple polygon area and grid stakeout offsets. XYZ requires known and matching height references. Receiver antenna correction assumes uncorrected antenna elevation; set to 0 if the receiver already reports ground elevation. Never mix vertical datums.
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
+
+## 2.9.1: automatic updates
+- The app checks GitHub Releases once a day (and with More › About › Check for updates). When a newer version is out, a bar under the header says so; **Install** downloads it, checks its SHA-256 and opens Android's update screen (Android always asks you to confirm an app that is not from the Play Store). ✕ hides the bar for that version.
+- Releases are signed with one SurveyX release key, so each version installs over the last one and keeps your points. **Copies installed from the test builds (Actions › Build SurveyX Android APK) are signed with a different key every time:** save a backup (Map › Export & import › **Backup (JSON)**), uninstall once, install 2.9.1 from Releases, and bring the backup back with **Import**. After that, updates install over it.
 
 ## 2.9.0: satellite imagery under the map
 - **🛰 button** on the Map plan (and Map › Satellite imagery): an Esri World Imagery photo under the points, lines, drawing and road, placed in the project's own coordinates (UTM, custom TM and the site calibration), north up. The zoom follows the plan: about 0.25 m per pixel close in.

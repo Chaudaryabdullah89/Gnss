@@ -105,7 +105,8 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 .hdrchips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .hchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:5px 12px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:13.5px;font-weight:700;max-width:100%}
 .hchip small{font-weight:600;color:#b7ced7;font-size:11.5px}.hchip .ic{width:18px;height:18px;color:var(--gold)}.hchip.warn{background:var(--warnbg);color:#92400e}.hchip.warn .ic,.hchip.warn small{color:#92400e}
-#whyNo{margin:6px 0 0;font-size:12.5px;color:#ffe2ad;line-height:1.35}#whyNo:empty{display:none}
+#whyNo{margin:6px 0 0;font-size:12.5px;color:#ffe2ad;line-height:1.35}
+.updbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:#ffe2ad;color:#0b2a35;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px;font-weight:650}.updbar[hidden]{display:none}.updbar span{flex:1;min-width:0}.updbar button{min-height:36px;padding:0 12px;font-weight:750}#updLater{background:none;border:0;padding:0 8px}#whyNo:empty{display:none}
 .sheet{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
 .sheetbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .sheetbox h3{margin:0}
@@ -122,6 +123,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
  <button type="button" class="pos" id="posBtn" aria-expanded="false" aria-controls="posMore"><span><small>Easting</small><b id="e">—</b></span><span><small>Northing</small><b id="n">—</b></span><span><small>Level</small><b id="z">—</b></span></button>
  <div class="hdrchips"><button type="button" class="hchip" id="zoneBtn" aria-haspopup="dialog" aria-label="Coordinate zone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b id="zoneTxt">UTM</b><small id="zoneSub">zone ▾</small></button><button type="button" class="hchip" id="satBtn" data-goto="more:sats" aria-label="Satellites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg><b id="satTxt">—</b><small>satellites</small></button></div>
  <p id="whyNo" role="status"></p>
+ <div class="updbar" id="updBar" hidden><span id="updTxt"></span><button type="button" id="updGo">Install</button><button type="button" id="updLater" aria-label="Not now">✕</button></div>
  <div class="posmore" id="posMore" hidden><span>Satellites <b id="sats">—</b></span><span>HDOP <b id="hdop">—</b></span><p id="latlon">No coordinates yet.</p></div>
  <p id="chline"></p>
 </header>
@@ -248,7 +250,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
  <div class="view" data-viewpane="measure" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Distance, bearing and area</h2></div><div class="card"><div class="grid"><div><label>Point A</label><select id="a"></select></div><div><label>Point B</label><select id="b"></select></div></div><div class="actions"><button id="distance">Distance & bearing</button><button id="area">Area of all points</button></div><p class="say" id="calc">Pick two points, or get the area of the project's points in record order.</p>
 </div></div>
  <div class="view" data-viewpane="community" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Surveyor community</h2></div><div class="card"><p class="say">Questions about GNSS, RTK, NTRIP or coordinate systems? Ask surveyors who work with them every day.</p><div class="actions"><button class="dark" id="community">Open the community</button></div></div></div>
- <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b>SurveyX GNSS Pro 2.9.0</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p></div></div>
+ <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.9.1</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
 </section>
 </main>
 <div class="sheet" id="zoneSheet" hidden role="dialog" aria-modal="true" aria-labelledby="zoneTitle"><div class="sheetbox">
@@ -700,6 +702,18 @@ $('zme').onclick=()=>{try{const me=derived();if(view.s===null)fitView();if(view.
  svg.addEventListener('wheel',e=>{e.preventDefault();const q=at(e);zoom(e.deltaY<0?1.25:0.8,q.x,q.y)},{passive:false})})();
 $('project').addEventListener('change',()=>{view.s=null});window.addEventListener('resize',()=>{if(!$('pointsSection').hidden)plan()});
 
+/* ---- app updates: GitHub releases of this app (MainActivity checkUpdate / installUpdate) ---- */
+(()=>{if(!native||typeof native.checkUpdate!=='function'){$('updCheck').hidden=true;return}
+ try{const v=native.appVersion();if(v)msg('aboutVer','SurveyX GNSS Pro '+v)}catch{}
+ const say=(t,install)=>{msg('updSay',t);$('updInstall').hidden=!install};
+ window.updateInfo=j=>{if(j.error){if(!j.quiet)say(j.error,false);return}
+  if(j.available){say('Version '+j.latest+' is ready'+(j.size?' ('+fmt(j.size/1048576,1)+' MB)':'')+(j.notes?': '+j.notes:'.'),true);if(localStorage.getItem('surveyx-upd-skip')!==j.latest){msg('updTxt','SurveyX GNSS '+j.latest+' is ready');$('updBar').dataset.v=j.latest;$('updBar').hidden=false}}
+  else{$('updBar').hidden=true;if(!j.quiet)say('You have the latest version'+(j.latest?' ('+j.latest+')':'')+'.',false)}};
+ window.updateStatus=t=>{const busy=/^(Downloading|Opening)/.test(t);say(t,!busy&&!/^Updated/.test(t));if(!$('updBar').hidden){msg('updTxt',t.length>70?t.slice(0,68)+'…':t);$('updGo').hidden=busy}};
+ const install=()=>{native.installUpdate()};$('updInstall').onclick=install;$('updGo').onclick=install;
+ $('updLater').onclick=()=>{try{localStorage.setItem('surveyx-upd-skip',$('updBar').dataset.v||'')}catch{}$('updBar').hidden=true};
+ $('updCheck').onclick=()=>{say('Checking…',false);native.checkUpdate(false)};
+ const last=+(localStorage.getItem('surveyx-upd-at')||0);if(Date.now()-last>20*3600e3){try{localStorage.setItem('surveyx-upd-at',String(Date.now()))}catch{}setTimeout(()=>native.checkUpdate(true),4000)}})();
 /* ---- satellite imagery under the plan (Esri World Imagery; tile maths in the img block) ---- */
 const imgCache=new Map(),imgWait=new Set();let imgRaf=0,imgErr='';
 /** grid position of a latitude/longitude in the project's coordinate system, as derived() works it out */
