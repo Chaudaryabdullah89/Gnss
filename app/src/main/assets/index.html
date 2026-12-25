@@ -806,7 +806,7 @@ function imgGuess(){if(fix&&finite(fix.lat)&&finite(fix.lon))return {lat:fix.lat
 function imgSay(t){msg('imgSay',t)}
 function imgLayer(svg){const on=$('satOn').value==='on';$('zsat').setAttribute('aria-pressed',String(on));svg.classList.toggle('sat',on);$('imgCredit').hidden=!on;if(!on||view.s===null)return;
  const c=imgInverse(gridOf,view.cx,view.cy,imgGuess());if(!c){imgSay('Imagery cannot be placed in '+crs()+' here.');return}
- const r=svg.getBoundingClientRect(),mpp=1/(view.s*(r.width>0?r.width/W:1)*(window.devicePixelRatio||1));let z=imgZoom(c.lat,mpp);if(!z)return;
+ const r=svg.getBoundingClientRect(),mpp=1/(view.s*(r.width>0?r.width/W:1)*(window.devicePixelRatio||1));let z=imgZoom(c.lat,mpp);if(!z)return;if(!native)z=Math.min(z,18);/* the phone enlarges where Esri has no zoom-19 picture; a browser cannot tell */
  const hw=W/2/view.s,hh=H/2/view.s,corners=[[-hw,hh],[hw,hh],[-hw,-hh],[hw,-hh]].map(([de,dn])=>imgInverse(gridOf,view.cx+de,view.cy+dn,c));if(corners.some(q=>!q)){imgSay('Imagery cannot be placed this far out.');return}
  let tiles=[];for(let k=0;k<6&&z>=1;k++,z--){tiles=imgTiles(corners,z);if(tiles.length)break}if(!tiles.length)return;
  const g=el(svg,'g',{}),put=(lat,lon)=>{const q=gridOf(lat,lon);return {x:X(q.e),y:Y(q.n)}};let missing=0;

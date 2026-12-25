@@ -28,8 +28,9 @@ Each release: raise `versionCode` and `versionName` in `app/build.gradle`, add a
 - Android Bluetooth Classic SPP paired-device connection with checksum-validated GGA/GST parsing. RTK status comes from receiver GGA quality 4/5; no fabricated RTK, and no invented accuracy from HDOP. GST horizontal standard-deviation magnitude is not the same confidence measure as Android's reported horizontal accuracy. Confirm receiver output conventions.
 - Basic NTRIP v1 TCP/TLS client supporting ICY 200 OK and unchunked HTTP 200, forwarding raw correction bytes to the connected receiver and transmitting fresh GGA when available. TLS verifies hostname; plain TCP explicitly warns of unencrypted credentials. Caster credentials are not persisted. No NTRIP v2 chunked decoding, source-table browsing or automatic reconnect.
 
-## 2.10.3: update check every time the app opens
+## 2.10.3: update check on every start; imagery everywhere
 - The app now checks for a new release each time it is opened or brought back to the screen (at most once a minute), instead of once every 20 hours. A new version shows the "is ready" bar straight away.
+- Satellite imagery no longer shows Esri's grey "Map data not yet available" tiles. Where Esri has no picture at the closest zoom (much of rural Pakistan, deserts), the app enlarges the matching part of the next less detailed picture, up to 5 levels up, and keeps it on the phone. Grey tiles saved by 2.9.0 to 2.10.2 are thrown away and fetched again.
 
 ## 2.10.2: free satellite imagery
 - Map › 🛰 now uses Esri's free public World Imagery service: no ArcGIS account or API key to type. The key field is gone; a key saved earlier is no longer used.
