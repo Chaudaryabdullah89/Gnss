@@ -198,7 +198,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
 
 <section data-tab="more" hidden class="screen">
  <div class="menu" id="moreMenu">
-  <button type="button" class="mrow" data-view="account"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg><span><b>Account and cloud save</b><small id="acctSmall">Sign in so your points are saved by themselves</small></span><span class="chev">›</span></button>
+  <button type="button" class="mrow" data-view="account"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg><span><b>Account</b><small id="acctSmall">Sign in</small></span><span class="chev">›</span></button>
   <button type="button" class="mrow" data-view="receiver"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7M8 9a5 5 0 0 1 8 0M5 6a9 9 0 0 1 14 0"/><circle cx="12" cy="12" r="1"/></svg><span><b>Receiver and RTK</b><small>Bluetooth GNSS receiver, NTRIP corrections</small></span><span class="chev">›</span></button>
   <button type="button" class="mrow" data-view="sats"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg><span><b>Satellites</b><small>Sky plot, signal strength, used in the fix</small></span><span class="chev">›</span></button>
   <button type="button" class="mrow" data-view="features"><svg class="ic mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span><b>Survey features</b><small>Every survey task and where to find it</small></span><span class="chev">›</span></button>
@@ -251,8 +251,8 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
  <div class="view" data-viewpane="measure" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Distance, bearing and area</h2></div><div class="card"><div class="grid"><div><label>Point A</label><select id="a"></select></div><div><label>Point B</label><select id="b"></select></div></div><div class="actions"><button id="distance">Distance & bearing</button><button id="area">Area of all points</button></div><p class="say" id="calc">Pick two points, or get the area of the project's points in record order.</p>
 </div></div>
  <div class="view" data-viewpane="community" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Surveyor community</h2></div><div class="card"><p class="say">Questions about GNSS, RTK, NTRIP or coordinate systems? Ask surveyors who work with them every day.</p><div class="actions"><button class="dark" id="community">Open the community</button></div></div></div>
- <div class="view" data-viewpane="account" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Account and cloud save</h2></div><div class="card">
-  <div id="acctOut"><p>Sign in with your free <b>SurveyX account</b> and the app saves your points, projects, roads, codes, drawings and settings to it by itself, whenever you change something and the phone is online. On a new or reset phone, sign in and everything comes back. No backup files to remember.</p>
+ <div class="view" data-viewpane="account" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>Account</h2></div><div class="card">
+  <div id="acctOut">
    <div id="acctForm"><div class="chips" role="tablist"><button type="button" class="chip" id="acctTabIn" aria-pressed="true">Sign in</button><button type="button" class="chip" id="acctTabUp" aria-pressed="false">Create account</button></div>
     <form id="acctFormEl" autocomplete="on"><div class="grid"><div style="grid-column:1/-1" id="acctNameRow" hidden><label for="acctName">Your name</label><input id="acctName" autocomplete="name" maxlength="80"></div>
      <div style="grid-column:1/-1"><label for="acctEmailIn">Email</label><input id="acctEmailIn" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></div>
@@ -261,11 +261,11 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
     <p class="note">Made your account with Google? <button type="button" class="linkbtn" id="acctSignIn">Sign in with the browser instead</button></p></div>
    <div id="acctVerify" hidden><p id="acctVerifySay">Enter the 6-digit code we emailed to you.</p><div class="grid"><div style="grid-column:1/-1"><label for="acctCodeIn">Code</label><input id="acctCodeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="12" class="codein"></div></div>
     <div class="actions"><button type="button" class="primary" id="acctCodeGo">Confirm</button><button type="button" id="acctResend">Send a new code</button><button type="button" id="acctBack">Back</button></div></div>
-   <div id="acctWait" hidden><p>Your browser opened <b>surveyxdigital.com</b>. Sign in there, then confirm this code:</p><p class="acctcode" id="acctCode">—</p><p class="note">Browser didn't open? Go to surveyxdigital.com/link on any device and enter the code. It works for 10 minutes.</p><div class="actions"><button type="button" id="acctCancel">Cancel</button></div></div></div>
+   <div id="acctWait" hidden><p>Confirm this code in the browser:</p><p class="acctcode" id="acctCode">—</p><p class="note">Or enter it at surveyxdigital.com/link</p><div class="actions"><button type="button" id="acctCancel">Cancel</button></div></div></div>
   <div id="acctIn" hidden><p>Signed in as <b id="acctEmail">—</b></p><p class="cloudsay" id="cloudSay" aria-live="polite">—</p>
    <div class="actions"><button type="button" class="primary" id="cloudNow">Save now</button><button type="button" id="acctSignOut">Sign out</button></div>
-   <p class="note">Using the account on two phones? Points recorded on both are combined. A point deleted on one phone is deleted on the other at its next save.</p>
-   <details><summary>Delete the cloud copy</summary><p class="note">Removes everything saved to your account from this app and signs this phone out. The points on this phone stay.</p><div class="actions"><button type="button" class="dark" id="cloudDel">Delete the cloud copy and sign out</button></div></details></div>
+   
+   <details><summary>Delete the cloud copy</summary><p class="note">The points on this phone stay.</p><div class="actions"><button type="button" class="dark" id="cloudDel">Delete the cloud copy and sign out</button></div></details></div>
   <p class="note" id="acctSay" aria-live="polite"></p></div></div>
  <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.10.0</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
 </section>
@@ -1153,12 +1153,12 @@ window.surveyxRenderSats=renderSats;
  const REV='surveyx-cloud-rev',KEYS='surveyx-cloud-keys',AT='surveyx-cloud-at',SIG='surveyx-cloud-sig',NOTE='surveyx-cloud-note';
  const rawSet=Storage.prototype.setItem,put=(k,v)=>{try{rawSet.call(LS,k,v)}catch(e){}},drop=k=>{try{LS.removeItem(k)}catch(e){}};
  const born=Date.now();let acct={signedIn:false},busy=false,timer=null,waiting={},paused=false;
- const say=t=>{$('cloudSay').textContent=t;$('acctSmall').textContent=acct.signedIn?t:'Sign in so your points are saved by themselves'},note=t=>{$('acctSay').textContent=t||''};
+ const say=t=>{$('cloudSay').textContent=t;$('acctSmall').textContent=acct.signedIn?t:'Sign in'},note=t=>{$('acctSay').textContent=t||''};
  const sig=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
  const when=iso=>{const t=Date.parse(iso||'');if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString()};
  const count=()=>{try{return (JSON.parse(ls.get('surveyx-v2-points')||'[]')||[]).length}catch(e){return 0}};
  const status=()=>{if(!acct.signedIn)return;const at=ls.get(AT);say(at?`Saved to your account ${when(at)} · ${count()} points`:'Not saved to your account yet')};
- const show=()=>{const a=acct.signedIn;$('acctOut').hidden=a;$('acctIn').hidden=!a;if(a)$('acctEmail').textContent=acct.email||'your account';status();if(!a)$('acctSmall').textContent='Sign in so your points are saved by themselves'};
+ const show=()=>{const a=acct.signedIn;$('acctOut').hidden=a;$('acctIn').hidden=!a;if(a)$('acctEmail').textContent=acct.email||'your account';status();if(!a)$('acctSmall').textContent='Sign in'};
  const reset=()=>{for(const k of [REV,KEYS,AT,SIG])drop(k)};
  if(!A||!A.cloudAccount){for(const id of ['acctSignIn','acctGo','acctForgot'])$(id).disabled=true;note('Signing in works in the Android app.');return}
  try{acct=JSON.parse(A.cloudAccount())||{}}catch(e){acct={}}
