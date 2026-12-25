@@ -290,7 +290,7 @@ nav button .ic{width:24px;height:24px}nav button[aria-current=page]{color:#fff;b
    
    <details><summary>Delete the cloud copy</summary><p class="note">The points on this phone stay.</p><div class="actions"><button type="button" class="dark" id="cloudDel">Delete the cloud copy and sign out</button></div></details></div>
   <p class="note" id="acctInSay" aria-live="polite"></p></div></div>
- <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.10.2</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
+ <div class="view" data-viewpane="about" hidden><div class="vhead"><button type="button" class="back" data-back>‹ More</button><h2>About</h2></div><div class="card"><p><b id="aboutVer">SurveyX GNSS Pro 2.10.3</b><br>by SurveyX Digital</p><p class="note">Validate against independent control before field use. Phone GPS is not survey grade: use an RTK receiver for setting out.</p><div class="actions"><button id="updCheck">Check for updates</button><button class="primary" id="updInstall" hidden>Install update</button></div><p class="note" id="updSay" aria-live="polite"></p></div></div>
 </section>
 </main>
 <div class="sheet" id="zoneSheet" hidden role="dialog" aria-modal="true" aria-labelledby="zoneTitle"><div class="sheetbox">
@@ -795,7 +795,8 @@ $('project').addEventListener('change',()=>{view.s=null});window.addEventListene
  const install=()=>{native.installUpdate()};$('updInstall').onclick=install;$('updGo').onclick=install;
  $('updLater').onclick=()=>{try{localStorage.setItem('surveyx-upd-skip',$('updBar').dataset.v||'')}catch{}$('updBar').hidden=true};
  $('updCheck').onclick=()=>{say('Checking…',false);native.checkUpdate(false)};
- const last=+(localStorage.getItem('surveyx-upd-at')||0);if(Date.now()-last>20*3600e3){try{localStorage.setItem('surveyx-upd-at',String(Date.now()))}catch{}setTimeout(()=>native.checkUpdate(true),4000)}})();
+ let last=0;const auto=()=>{if(Date.now()-last<60e3)return;last=Date.now();native.checkUpdate(true)};
+ setTimeout(auto,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()})})();
 /* ---- satellite imagery under the plan (Esri World Imagery; tile maths in the img block) ---- */
 const imgCache=new Map(),imgWait=new Set();let imgRaf=0,imgErr='';
 /** grid position of a latitude/longitude in the project's coordinate system, as derived() works it out */
